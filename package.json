@@ -1,0 +1,15 @@
+{
+  "name": "cayagame-yilan-arenasi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yılan Arenası / Snake Arena for game.cayadev.com: classic levels, daily challenge, bots and real-time online rooms (CaYaGame SDK).",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "validate": "node tools/validate.js",
+    "serve": "node tools/serve.js",
+    "images": "python3 tools/make-images.py"
+  }
+}

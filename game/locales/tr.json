@@ -1,0 +1,125 @@
+{
+  "title": "Yılan Arenası",
+  "tagline": "Klasik yılanın büyüğü: seviyeler, günlük meydan okuma, botlar ve arkadaşlarınla gerçek zamanlı arena.",
+  "loading": "Yükleniyor…",
+  "back": "Geri",
+  "on": "Açık",
+  "off": "Kapalı",
+  "menu": { "settings": "Ayarlar", "skins": "Kostümler", "achievements": "Başarımlar", "leaderboards": "Skor tablosu", "help": "Nasıl oynanır" },
+  "mode": {
+    "classic": "Klasik", "classicDesc": "15 seviye, engelli haritalar, üç can.",
+    "arena": "Arena", "arenaDesc": "Botlara karşı ya da aynı cihazda iki kişi.",
+    "online": "Çevrim içi", "onlineDesc": "Oda kur, arkadaşlarını çağır, 8 kişiye kadar.", "onlineMeta": "Herkese karşı ya da takım",
+    "daily": "Günün meydan okuması",
+    "endless": "Sonsuz", "endlessDesc": "Kenarlar açık, her beş yemde hızlanır."
+  },
+  "meta": {
+    "classic": "Seviye {level} / {total}",
+    "best": "En iyi: {score}",
+    "wins": "{n, plural, one {# birincilik} other {# birincilik}}",
+    "dailyNew": "Bugün oynanmadı · seri {streak}",
+    "dailyToday": "Bugün: {score} · seri {streak}"
+  },
+  "daily": {
+    "twist": {
+      "gold-rush": "Altın yağmuru: altın yem bol.",
+      "speedy": "Hızlı gün: yılan çok hızlı.",
+      "powers": "Güç günü: güçlendiriciler yağıyor.",
+      "portals": "Kapı günü: köşeler arası geçit.",
+      "tight": "Dar alan: küçük harita."
+    }
+  },
+  "player": {
+    "guest": "Misafir", "you": "Sen", "name": "Adın", "namePlaceholder": "Oyuncu adın", "save": "Kaydet", "saved": "Adın kaydedildi.",
+    "badName": "Ad en az 2 harf olmalı.", "signIn": "cayadev.com ile gir: skorların ve kaydın her yerde",
+    "stats": "{games} oyun · en uzun {longest} · {kills} leş"
+  },
+  "levels": { "lead": "Hedef kadar yem ye, açılan çıkış kapısına gir. Her seviye biraz daha hızlı.", "aria": "Seviye {n}", "locked": "Kilitli", "goal": "{n} yem" },
+  "setup": {
+    "type": "Oyun türü", "ffa": "Herkes tek", "teams": "Takım",
+    "bots": "Bot sayısı", "botLevel": "Bot zorluğu", "map": "Harita", "minutes": "Süre", "min": "{n} dk",
+    "players": "Bu cihazda", "one": "Tek kişi", "two": "İki kişi", "p2skin": "2. oyuncunun kostümü", "p2name": "Oyuncu 2",
+    "twoHint": "1. oyuncu: oklar, koşmak için Enter ya da sağ Shift. 2. oyuncu: WASD, koşmak için Boşluk ya da sol Shift.",
+    "start": "Başla"
+  },
+  "bot": { "easy": "Kolay", "normal": "Orta", "hard": "Zor" },
+  "style": { "open": "Açık alan", "pillars": "Sütunlar", "cross": "Haç", "rooms": "Odalar", "ring": "Halka", "maze": "Labirent" },
+  "team": { "0": "Kırmızı", "1": "Mavi" },
+  "hud": {
+    "score": "Puan", "length": "Boy", "lives": "Can", "boost": "Koş", "go": "Başla!",
+    "level": "Seviye {n}", "goal": "{n} / {goal} yem", "exitOpen": "Çıkış açıldı!", "speed": "Hız {v}",
+    "lifeLost": "Bir can gitti · kalan {n}", "respawn": "{n} sn sonra yeniden doğuyorsun"
+  },
+  "pause": { "title": "Duraklatıldı", "resume": "Devam et", "restart": "Baştan başla", "quit": "Menüye dön" },
+  "res": {
+    "gameOver": "Oyun bitti", "timeUp": "Süre doldu", "win": "Birinci oldun!", "place": "{n}. oldun", "teamWin": "Takımın kazandı!", "teamLose": "Takımın kaybetti",
+    "roundOver": "Tur bitti", "levelClear": "Seviye {n} geçildi!", "allClear": "Bütün seviyeler bitti!", "flawless": "Can kaybetmeden: üç yıldız.",
+    "reached": "Seviye {n}'e kadar geldin.", "dailySub": "Günlük seri: {streak} gün",
+    "levelScore": "Seviye puanı", "bonus": "Bitiş ödülü", "total": "Toplam", "longest": "En uzun boy", "best": "En iyi",
+    "kd": "{k} leş · {d} ölüm · boy {len}",
+    "retry": "Tekrar", "next": "Sonraki seviye", "levels": "Seviyeler", "menu": "Menü", "again": "Yeni tur", "setup": "Ayarlar"
+  },
+  "rec": { "classic": "Yeni rekor: {v}", "endless": "Yeni rekor: {v}", "arena": "Arena rekoru: {v}", "longest": "En uzun boy: {v}", "dailyStreak": "Günlük seri: {v}" },
+  "room": {
+    "title": "Oda", "code": "Kod {code}", "players": "Oyuncular", "settings": "Tur ayarları", "start": "Turu başlat", "next": "Yeni tur",
+    "toLobby": "Odaya dön", "leave": "Odadan çık", "host": "Host", "dropped": "bağlantı koptu",
+    "waitHost": "Turu odayı kuran başlatır.", "waitNext": "Yeni turu host başlatacak.",
+    "joined": "{name} odaya girdi.", "left": "{name} ayrıldı.", "resumed": "Host değişti, oyun sürüyor.",
+    "roundStart": "{n}. tur!", "needName": "Çevrim içi oynamak için önce adını yaz.", "offline": "Çevrim içi oyun yalnız game.cayadev.com'da çalışır.",
+    "fail": "Odaya girilemedi.", "closed": "Oda kapandı.", "kicked": "Odadan çıkarıldın."
+  },
+  "skins": {
+    "lead": "Kostümler başarımlarla açılır. Seçtiğin kostüm çevrim içi odada da görünür.",
+    "selected": "Seçili", "lockedBy": "Açmak için: {name}", "unlocked": "yeni kostüm: {name}",
+    "pattern": { "scales": "Pul desenli", "solid": "Düz", "dots": "Benekli", "bands": "Kuşaklı", "glow": "Işıltılı", "stripes": "Çizgili", "stars": "Yıldızlı", "rainbow": "Gökkuşağı" }
+  },
+  "skin": {
+    "mint": "Nane", "ember": "Kor", "sky": "Gök", "violet": "Menekşe", "sun": "Güneş", "rose": "Gül", "lime": "Limon",
+    "neon": "Neon", "zebra": "Zebra", "tiger": "Kaplan", "galaxy": "Galaksi", "rainbow": "Gökkuşağı", "ice": "Buz", "lava": "Lav", "royal": "Altın taç"
+  },
+  "power": {
+    "speed": { "name": "Hız", "desc": "6 saniye daha hızlı gidersin." },
+    "shield": { "name": "Kalkan", "desc": "Bir çarpışmayı atlatırsın; duvardan sekersin." },
+    "ghost": { "name": "Hayalet", "desc": "5 saniye yılanların içinden geçersin (duvarlardan değil)." },
+    "magnet": { "name": "Mıknatıs", "desc": "8 saniye yakındaki yemler sana gelir." },
+    "double": { "name": "Çift puan", "desc": "10 saniye yemler iki kat puan." }
+  },
+  "ach": {
+    "secret": "Gizli başarım", "secretDesc": "Oynadıkça ortaya çıkar.", "unlocksSkin": "Açtığı kostüm: {name}",
+    "first-food": { "name": "İlk lokma", "desc": "İlk yemini ye." },
+    "classic-5": { "name": "Yarı yol", "desc": "Klasik kipte 5. seviyeyi geç." },
+    "classic-15": { "name": "Son durak", "desc": "Klasik kipin 15 seviyesini bitir." },
+    "flawless": { "name": "Kusursuz", "desc": "Bir seviyeyi can kaybetmeden geç." },
+    "long-50": { "name": "Uzun yol", "desc": "50 boya ulaş." },
+    "long-100": { "name": "Dev yılan", "desc": "100 boya ulaş." },
+    "endless-1000": { "name": "Sonsuza doğru", "desc": "Sonsuz kipte 1000 puan topla." },
+    "daily-first": { "name": "Günün meydan okuması", "desc": "Bir günlük meydan okumayı bitir." },
+    "daily-streak-3": { "name": "Üç gün üst üste", "desc": "Günlük meydan okumayı üç gün üst üste oyna." },
+    "daily-streak-7": { "name": "Bir hafta", "desc": "Günlük meydan okumayı yedi gün üst üste oyna." },
+    "arena-win": { "name": "Arena birincisi", "desc": "Bir arena turunu birinci bitir." },
+    "online-win": { "name": "Çevrim içi zafer", "desc": "Başka oyuncuların olduğu bir odada birinci ol." },
+    "kills-10": { "name": "Avcı", "desc": "Toplam 10 yılanı gövdene çarptır." },
+    "kills-50": { "name": "Yırtıcı", "desc": "Toplam 50 leş al." },
+    "streak-3": { "name": "Üçleme", "desc": "Bir turda ölmeden 3 leş al." },
+    "team-win": { "name": "Takım ruhu", "desc": "Takım kipinde kazan." },
+    "power-all": { "name": "Güç koleksiyoncusu", "desc": "Beş güçlendiricinin hepsini kullan." },
+    "gold-10": { "name": "Altın avcısı", "desc": "Toplam 10 altın yem ye." }
+  },
+  "board": {
+    "classic-score": "Klasik", "endless-score": "Sonsuz", "arena-score": "Arena", "longest": "En uzun", "daily-streak": "Günlük seri",
+    "loading": "Yükleniyor…", "local": "Skor tablosu game.cayadev.com'da çalışır. Senin en iyin: {v}", "empty": "Henüz kimse yok. Senin en iyin: {v}",
+    "me": "Sıran: {rank} · {v}", "mine": "Senin en iyin: {v}"
+  },
+  "help": {
+    "goal": { "title": "Amaç", "body": "Yem ye, büyü. Duvara, başka bir yılana ya da kendi gövdene çarpma. Altın yem 50 puan ve üç halka verir ama kısa sürede kaybolur." },
+    "controls": { "title": "Denetim", "body": "Klavye: oklar ya da WASD; koşmak için Boşluk ya da Shift; duraklatmak için Esc ya da P. Oyun kolu: yön tuşları ya da sol çubuk, koşmak için A. Telefon: ekranı kaydır; istersen ayarlardan ekran yön tuşlarını aç." },
+    "arena": { "title": "Arena kuralları", "body": "Başı senin gövdene çarpan ölür ve leş puanı sana yazılır. Kafa kafaya gelince uzun olan kazanır, eşitse ikisi de ölür. Ölen yılan yeme dönüşür. Koşmak hızlandırır ama boyundan yer. Takım kipinde takım arkadaşları birbirinin içinden geçer. Ölünce üç saniye sonra yeniden doğarsın. Süre bitince puanı en yüksek olan kazanır." },
+    "classic": { "title": "Klasik", "body": "Her seviyede hedef kadar yem yiyince çıkış kapısı açılır. Kapıya gir, sonraki seviyeye geç. Üç canın var. Can kaybetmeden geçilen seviye üç yıldız alır. Bazı haritaların kenarları açıktır, bazılarında iki köşe arasında geçit vardır." },
+    "daily": { "title": "Günün meydan okuması", "body": "Herkes aynı gün aynı haritayı ve aynı kuralı oynar. İki dakikan ve tek canın var. Her gün oynarsan serin büyür." },
+    "powers": { "title": "Güçlendiriciler" }
+  },
+  "settings": {
+    "sound": "Ses", "fx": "Efektler", "fxHigh": "Bol", "fxLow": "Az", "grid": "Izgara noktaları", "dpad": "Ekran yön tuşları", "auto": "Otomatik",
+    "language": "Dil", "reducedOn": "Cihazında hareket azaltma açık: sarsıntı ve sallanma kapalı."
+  }
+}

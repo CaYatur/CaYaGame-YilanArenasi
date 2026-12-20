@@ -1,0 +1,395 @@
+{
+  "$schema": "https://game.cayadev.com/schema/cayagame-1.json",
+  "format": 1,
+  "id": "yilan-arenasi",
+  "version": "1.0.0",
+  "name": {
+    "tr": "Yılan Arenası",
+    "en": "Snake Arena"
+  },
+  "summary": {
+    "tr": "Gerçek zamanlı çok oyunculu yılan: 15 seviyeli klasik kip, botlu arena, takım kipi, beş güçlendirici, günlük meydan okuma ve açılan kostümler.",
+    "en": "Real-time multiplayer snake: 15-level classic mode, arena with bots, teams, five power-ups, a daily challenge and unlockable skins."
+  },
+  "descriptionFiles": {
+    "tr": "about/tr.md",
+    "en": "about/en.md"
+  },
+  "genre": "Arcade",
+  "tags": [
+    "yılan",
+    "arena",
+    "çok oyunculu",
+    "arcade",
+    "takım",
+    "klasik"
+  ],
+  "languages": {
+    "default": "tr",
+    "supported": [
+      "tr",
+      "en"
+    ],
+    "files": "locales/{lang}.json"
+  },
+  "root": "game",
+  "entry": "index.html",
+  "multiplayer": {
+    "mode": "optional",
+    "minPlayers": 2,
+    "maxPlayers": 8,
+    "publicRooms": true,
+    "privateRooms": true,
+    "quickJoin": true,
+    "lobby": "hub",
+    "chat": true,
+    "spectators": true,
+    "lateJoin": true,
+    "modes": [
+      {
+        "id": "ffa",
+        "name": {
+          "tr": "Herkes tek",
+          "en": "Free-for-all"
+        },
+        "maxPlayers": 8
+      },
+      {
+        "id": "teams",
+        "name": {
+          "tr": "Takım",
+          "en": "Teams"
+        },
+        "maxPlayers": 8
+      }
+    ]
+  },
+  "identity": {
+    "nameField": true,
+    "avatarField": false,
+    "defaultAvatar": "assets/avatar.png"
+  },
+  "leaderboards": [
+    {
+      "id": "classic-score",
+      "name": {
+        "tr": "Klasik puan",
+        "en": "Classic score"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "id": "endless-score",
+      "name": {
+        "tr": "Sonsuz puan",
+        "en": "Endless score"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "id": "arena-score",
+      "name": {
+        "tr": "Arena turu puanı",
+        "en": "Arena round score"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "id": "longest",
+      "name": {
+        "tr": "En uzun yılan",
+        "en": "Longest snake"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "id": "daily-streak",
+      "name": {
+        "tr": "Günlük seri",
+        "en": "Daily streak"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first-food",
+      "name": {
+        "tr": "İlk lokma",
+        "en": "First bite"
+      },
+      "description": {
+        "tr": "İlk yemini ye.",
+        "en": "Eat your first food."
+      },
+      "icon": "assets/ach/first-food.png"
+    },
+    {
+      "id": "classic-5",
+      "name": {
+        "tr": "Yarı yol",
+        "en": "Halfway there"
+      },
+      "description": {
+        "tr": "Klasik kipte 5. seviyeyi geç.",
+        "en": "Clear level 5 in Classic."
+      },
+      "icon": "assets/ach/classic-5.png"
+    },
+    {
+      "id": "classic-15",
+      "name": {
+        "tr": "Son durak",
+        "en": "Last stop"
+      },
+      "description": {
+        "tr": "Klasik kipin 15 seviyesini bitir.",
+        "en": "Clear all 15 Classic levels."
+      },
+      "icon": "assets/ach/classic-15.png"
+    },
+    {
+      "id": "flawless",
+      "name": {
+        "tr": "Kusursuz",
+        "en": "Flawless"
+      },
+      "description": {
+        "tr": "Bir seviyeyi can kaybetmeden geç.",
+        "en": "Clear a level without losing a life."
+      },
+      "icon": "assets/ach/flawless.png"
+    },
+    {
+      "id": "long-50",
+      "name": {
+        "tr": "Uzun yol",
+        "en": "Long road"
+      },
+      "description": {
+        "tr": "50 boya ulaş.",
+        "en": "Reach a length of 50."
+      },
+      "icon": "assets/ach/long-50.png"
+    },
+    {
+      "id": "long-100",
+      "name": {
+        "tr": "Dev yılan",
+        "en": "Giant snake"
+      },
+      "description": {
+        "tr": "100 boya ulaş.",
+        "en": "Reach a length of 100."
+      },
+      "icon": "assets/ach/long-100.png"
+    },
+    {
+      "id": "endless-1000",
+      "name": {
+        "tr": "Sonsuza doğru",
+        "en": "To infinity"
+      },
+      "description": {
+        "tr": "Sonsuz kipte 1000 puan topla.",
+        "en": "Score 1000 points in Endless."
+      },
+      "icon": "assets/ach/endless-1000.png"
+    },
+    {
+      "id": "daily-first",
+      "name": {
+        "tr": "Günün meydan okuması",
+        "en": "Daily challenger"
+      },
+      "description": {
+        "tr": "Bir günlük meydan okumayı bitir.",
+        "en": "Finish a daily challenge."
+      },
+      "icon": "assets/ach/daily-first.png"
+    },
+    {
+      "id": "daily-streak-3",
+      "name": {
+        "tr": "Üç gün üst üste",
+        "en": "Three in a row"
+      },
+      "description": {
+        "tr": "Günlük meydan okumayı üç gün üst üste oyna.",
+        "en": "Play the daily challenge three days in a row."
+      },
+      "icon": "assets/ach/daily-streak-3.png"
+    },
+    {
+      "id": "daily-streak-7",
+      "name": {
+        "tr": "Bir hafta",
+        "en": "One week"
+      },
+      "description": {
+        "tr": "Günlük meydan okumayı yedi gün üst üste oyna.",
+        "en": "Play the daily challenge seven days in a row."
+      },
+      "icon": "assets/ach/daily-streak-7.png",
+      "hidden": true
+    },
+    {
+      "id": "arena-win",
+      "name": {
+        "tr": "Arena birincisi",
+        "en": "Arena champion"
+      },
+      "description": {
+        "tr": "Bir arena turunu birinci bitir.",
+        "en": "Finish an arena round in first place."
+      },
+      "icon": "assets/ach/arena-win.png"
+    },
+    {
+      "id": "online-win",
+      "name": {
+        "tr": "Çevrim içi zafer",
+        "en": "Online victory"
+      },
+      "description": {
+        "tr": "Başka oyuncuların olduğu bir odada birinci ol.",
+        "en": "Finish first in a room with other players."
+      },
+      "icon": "assets/ach/online-win.png"
+    },
+    {
+      "id": "kills-10",
+      "name": {
+        "tr": "Avcı",
+        "en": "Hunter"
+      },
+      "description": {
+        "tr": "Toplam 10 yılanı gövdene çarptır.",
+        "en": "Make 10 snakes crash into you."
+      },
+      "icon": "assets/ach/kills-10.png"
+    },
+    {
+      "id": "kills-50",
+      "name": {
+        "tr": "Yırtıcı",
+        "en": "Predator"
+      },
+      "description": {
+        "tr": "Toplam 50 leş al.",
+        "en": "Get 50 takedowns in total."
+      },
+      "icon": "assets/ach/kills-50.png"
+    },
+    {
+      "id": "streak-3",
+      "name": {
+        "tr": "Üçleme",
+        "en": "Hat trick"
+      },
+      "description": {
+        "tr": "Bir turda ölmeden 3 leş al.",
+        "en": "Get 3 takedowns in one round without dying."
+      },
+      "icon": "assets/ach/streak-3.png"
+    },
+    {
+      "id": "team-win",
+      "name": {
+        "tr": "Takım ruhu",
+        "en": "Team spirit"
+      },
+      "description": {
+        "tr": "Takım kipinde kazan.",
+        "en": "Win in Teams mode."
+      },
+      "icon": "assets/ach/team-win.png"
+    },
+    {
+      "id": "power-all",
+      "name": {
+        "tr": "Güç koleksiyoncusu",
+        "en": "Power collector"
+      },
+      "description": {
+        "tr": "Beş güçlendiricinin hepsini kullan.",
+        "en": "Use all five power-ups."
+      },
+      "icon": "assets/ach/power-all.png"
+    },
+    {
+      "id": "gold-10",
+      "name": {
+        "tr": "Altın avcısı",
+        "en": "Gold digger"
+      },
+      "description": {
+        "tr": "Toplam 10 altın yem ye.",
+        "en": "Eat 10 golden food in total."
+      },
+      "icon": "assets/ach/gold-10.png",
+      "hidden": true
+    }
+  ],
+  "cloudSave": true,
+  "media": {
+    "icon": "assets/icon.png",
+    "cover": "assets/cover.png",
+    "screenshots": [],
+    "accent": "#10b981"
+  },
+  "display": {
+    "orientation": "any",
+    "background": "#05070c"
+  },
+  "input": [
+    "keyboard",
+    "touch",
+    "gamepad",
+    "mouse"
+  ],
+  "permissions": [
+    "fullscreen",
+    "gamepad"
+  ],
+  "ageRating": "everyone",
+  "credits": [
+    {
+      "name": "CaYaDev",
+      "role": {
+        "tr": "Yapım",
+        "en": "Made by"
+      },
+      "url": "https://cayadev.com"
+    },
+    {
+      "name": "Geist (Vercel, SIL OFL 1.1)",
+      "role": {
+        "tr": "Yazı tipi",
+        "en": "Font"
+      },
+      "url": "https://vercel.com/font"
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/CaYatur/CaYaGame-YilanArenasi",
+  "releaseNotes": {
+    "tr": "1.0: klasik (15 seviye), sonsuz, günlük meydan okuma, botlu arena, aynı cihazda iki kişi, çevrim içi oda (herkes tek ya da takım, host devri), beş güçlendirici, 15 kostüm, 18 başarım.",
+    "en": "1.0: classic (15 levels), endless, daily challenge, arena with bots, two players on one device, online rooms (free-for-all or teams, host handover), five power-ups, 15 skins, 18 achievements."
+  }
+}

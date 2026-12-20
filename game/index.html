@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b12">
+<title>Yılan Arenası · CaYaGame</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="boot" class="boot" aria-live="polite"><div class="boot-mark"></div><span data-i18n="loading">Yükleniyor…</span></div>
+
+<div class="app" id="app" hidden>
+  <header class="topbar">
+    <button class="brand" id="brand" type="button">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" class="logo-bg"/><path class="logo-snake" d="M9 27c4 0 4-6 8-6s4 6 8 6 4-12 8-12"/><circle class="logo-eye" cx="31.5" cy="15" r="1.6"/><circle class="logo-food" cx="11" cy="13" r="2.6"/></svg>
+      <span class="brand-name" data-i18n="title">Yılan Arenası</span>
+    </button>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true" data-i18n-attr="aria-label:settings.sound;title:settings.sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="ic on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="ic off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" type="button" data-i18n-attr="aria-label:menu.settings;title:menu.settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ic" cx="12" cy="12" r="3"/><path class="ic" d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></svg>
+      </button>
+      <label class="lang"><span class="sr" data-i18n="settings.language">Dil</span><select id="lang"></select></label>
+    </div>
+  </header>
+
+  <!-- ===================================================== MENÜ -->
+  <main id="screen-menu" class="screen">
+    <section class="hero">
+      <canvas id="hero" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1 data-i18n="title">Yılan Arenası</h1>
+        <p data-i18n="tagline"></p>
+      </div>
+    </section>
+
+    <section class="card me-card">
+      <img id="me-avatar" class="avatar" alt="" width="56" height="56">
+      <div class="me-main">
+        <b id="me-name"></b>
+        <small id="me-stats"></small>
+        <form id="name-form" class="name-form" hidden>
+          <label class="sr" for="name-input" data-i18n="player.name">Adın</label>
+          <input id="name-input" maxlength="24" autocomplete="nickname" data-i18n-attr="placeholder:player.namePlaceholder">
+          <button class="btn small" type="submit" data-i18n="player.save">Kaydet</button>
+        </form>
+        <a href="#" id="sign-in" class="link" hidden data-i18n="player.signIn"></a>
+      </div>
+      <button class="skin-chip" id="btn-skin-chip" type="button" data-i18n-attr="aria-label:menu.skins;title:menu.skins"><canvas id="me-skin" width="120" height="44"></canvas></button>
+    </section>
+
+    <section class="modes" id="modes">
+      <button class="mode-card" type="button" data-mode="classic"><span class="mode-ic ic-classic" aria-hidden="true"></span><b data-i18n="mode.classic"></b><small data-i18n="mode.classicDesc"></small><em class="mode-meta" id="meta-classic"></em></button>
+      <button class="mode-card" type="button" data-mode="arena"><span class="mode-ic ic-arena" aria-hidden="true"></span><b data-i18n="mode.arena"></b><small data-i18n="mode.arenaDesc"></small><em class="mode-meta" id="meta-arena"></em></button>
+      <button class="mode-card accent" type="button" data-mode="online"><span class="mode-ic ic-online" aria-hidden="true"></span><b data-i18n="mode.online"></b><small data-i18n="mode.onlineDesc"></small><em class="mode-meta" data-i18n="mode.onlineMeta"></em></button>
+      <button class="mode-card" type="button" data-mode="daily"><span class="mode-ic ic-daily" aria-hidden="true"></span><b data-i18n="mode.daily"></b><small id="daily-desc"></small><em class="mode-meta" id="meta-daily"></em></button>
+      <button class="mode-card" type="button" data-mode="endless"><span class="mode-ic ic-endless" aria-hidden="true"></span><b data-i18n="mode.endless"></b><small data-i18n="mode.endlessDesc"></small><em class="mode-meta" id="meta-endless"></em></button>
+    </section>
+
+    <nav class="links">
+      <button class="btn ghost" type="button" data-go="skins" data-i18n="menu.skins"></button>
+      <button class="btn ghost" type="button" data-go="ach" data-i18n="menu.achievements"></button>
+      <button class="btn ghost" type="button" data-go="board" data-i18n="menu.leaderboards"></button>
+      <button class="btn ghost" type="button" data-go="help" data-i18n="menu.help"></button>
+    </nav>
+  </main>
+
+  <!-- ===================================================== SEVİYELER -->
+  <main id="screen-levels" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="mode.classic"></h2></div>
+    <p class="lead" data-i18n="levels.lead"></p>
+    <div class="levels" id="levels"></div>
+  </main>
+
+  <!-- ===================================================== ARENA KURULUMU -->
+  <main id="screen-arena" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="mode.arena"></h2></div>
+    <form id="arena-form" class="setup"></form>
+  </main>
+
+  <!-- ===================================================== ÇEVRİM İÇİ ODA -->
+  <main id="screen-room" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" id="room-leave" data-i18n-attr="aria-label:room.leave"></button><h2 data-i18n="room.title"></h2><span class="badge" id="room-code"></span></div>
+    <section class="card"><h3 data-i18n="room.players"></h3><ul class="players" id="room-players"></ul></section>
+    <section class="card"><h3 data-i18n="room.settings"></h3><form id="room-form" class="setup compact"></form></section>
+    <div class="room-actions"><button class="btn primary big" type="button" id="room-start" data-i18n="room.start"></button><p class="muted" id="room-wait" data-i18n="room.waitHost"></p></div>
+  </main>
+
+  <!-- ===================================================== OYUN -->
+  <main id="screen-play" class="screen play" hidden>
+    <div class="stage-wrap" id="stage-wrap">
+      <canvas id="stage" class="stage" data-i18n-attr="aria-label:title" role="img"></canvas>
+      <div class="hud">
+        <div class="hud-left"><div class="stat"><span data-i18n="hud.score"></span><b id="hud-score">0</b></div><div class="stat"><span data-i18n="hud.length"></span><b id="hud-len">0</b></div><div class="stat" id="hud-lives-box"><span data-i18n="hud.lives"></span><b id="hud-lives"></b></div></div>
+        <div class="hud-mid"><b id="hud-title"></b><div class="bar" id="hud-bar"><i id="hud-bar-fill"></i></div><small id="hud-sub"></small></div>
+        <div class="hud-right"><button class="icon-btn" type="button" id="btn-pause" data-i18n-attr="aria-label:pause.title;title:pause.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M9 6v12M15 6v12"/></svg></button></div>
+      </div>
+      <div class="powers" id="hud-powers" aria-live="polite"></div>
+      <ol class="mini-board" id="hud-board"></ol>
+      <div class="countdown" id="countdown" hidden></div>
+      <div class="banner" id="banner" hidden></div>
+      <div class="touch" id="touch" hidden>
+        <div class="dpad"><button type="button" data-dir="0" aria-label="↑">▲</button><button type="button" data-dir="3" aria-label="←">◀</button><button type="button" data-dir="1" aria-label="→">▶</button><button type="button" data-dir="2" aria-label="↓">▼</button></div>
+        <button type="button" class="boost-btn" data-boost id="boost-btn" data-i18n="hud.boost"></button>
+      </div>
+
+      <div class="overlay" id="pause" hidden>
+        <div class="panel">
+          <h2 data-i18n="pause.title"></h2>
+          <div class="stack">
+            <button class="btn primary" type="button" id="pause-resume" data-i18n="pause.resume"></button>
+            <button class="btn" type="button" id="pause-restart" data-i18n="pause.restart"></button>
+            <button class="btn ghost" type="button" id="pause-quit" data-i18n="pause.quit"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="results" hidden>
+        <div class="panel wide">
+          <h2 id="res-title"></h2>
+          <p class="res-sub" id="res-sub"></p>
+          <div class="res-stats" id="res-stats"></div>
+          <ol class="ranking" id="res-rank"></ol>
+          <div class="res-new" id="res-new"></div>
+          <div class="stack row" id="res-actions"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================== KOSTÜMLER -->
+  <main id="screen-skins" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="menu.skins"></h2></div>
+    <p class="lead" data-i18n="skins.lead"></p>
+    <div class="skins" id="skins"></div>
+  </main>
+
+  <!-- ===================================================== BAŞARIMLAR -->
+  <main id="screen-ach" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="menu.achievements"></h2><span class="badge" id="ach-count"></span></div>
+    <ul class="ach-list" id="ach-list"></ul>
+  </main>
+
+  <!-- ===================================================== SKOR TABLOSU -->
+  <main id="screen-board" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="menu.leaderboards"></h2></div>
+    <div class="tabs" id="board-tabs" role="tablist"></div>
+    <ol class="board" id="board-list"></ol>
+    <p class="muted" id="board-note"></p>
+  </main>
+
+  <!-- ===================================================== NASIL OYNANIR -->
+  <main id="screen-help" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="menu.help"></h2></div>
+    <section class="card help" id="help"></section>
+  </main>
+
+  <!-- ===================================================== AYARLAR -->
+  <main id="screen-settings" class="screen" hidden>
+    <div class="screen-head"><button class="back" type="button" data-back data-i18n-attr="aria-label:back"></button><h2 data-i18n="menu.settings"></h2></div>
+    <form id="settings-form" class="setup"></form>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+</body>
+</html>
