@@ -91,3 +91,45 @@ test('iki oyuncu odada tur oynar, host ayrılınca diğeri sürdürür (gerçek 
   assert.equal(host.begin(), true);
   await until(() => other.match && other.match.phase === 'play' && other.match.round === 2, 3000);
 });
+
+test('SDK 1.0.3: Bildir, sekme dönüşü (room-sync / net rejoin) ve bağlantı kopması', { skip: !SDK_PATH && 'SDK yok', timeout: 15000 }, async (t) => {
+  const A = sdkInstance(); const B = sdkInstance();
+  t.after(async () => { await A.rooms.leave().catch(() => {}); await B.rooms.leave().catch(() => {}); });
+  await A.init({ manifest: false }); await B.init({ manifest: false });
+  assert.equal(A.version, '1.0.3');
+  assert.equal(typeof A.rooms.report, 'function');
+
+  const toastsB = [];
+  const na = new OnlineArena(A, { skin: 'mint' });
+  const nb = new OnlineArena(B, { skin: 'ember', onToast: (k, v) => toastsB.push({ k, v }) });
+  t.after(() => { na.dispose(); nb.dispose(); });
+
+  await A.rooms.create({}); na.start();
+  await sleep(30);
+  await B.rooms.join('LOCAL'); nb.start();
+  await until(() => A.rooms.players.length === 2 && B.rooms.players.length === 2);
+
+  // Bildir: diğer oyuncuyu note olmadan bildirir, kendini bildirmez, reddedilen promise hata fırlatmaz
+  const calls = [];
+  const origRep = A.rooms.report;
+  A.rooms.report = (id, note) => { calls.push({ id, note }); return Promise.reject(new Error('CANCELLED')); };
+  await na.report(B.rooms.me);
+  assert.deepEqual(calls, [{ id: B.rooms.me, note: undefined }]);
+  assert.equal(await na.report(A.rooms.me), false);
+  A.rooms.report = origRep;
+
+  // Tur başlasın; misafir sekme dönüşü (net rejoined) sonrası yön verebilir ve görüntü alır
+  na.begin();
+  await until(() => nb.view && nb.view.phase === 'play');
+  nb.view = null;
+  B._internal.handleEvent('net', { rejoined: true, room: B.rooms.info });
+  await until(() => nb.view && nb.view.phase === 'play');
+  nb.input(1, true);
+  await sleep(120);
+  assert.ok(nb.view.snake(B.rooms.me), 'misafir sekme dönüşü sonrası sahada');
+
+  // Bağlantı kopması & yeniden bağlanma olayı
+  B._internal.handleEvent('room.player', { event: 'disconnect', player: { id: A.rooms.me, name: 'Host', connected: false } });
+  B._internal.handleEvent('room.player', { event: 'reconnect', player: { id: A.rooms.me, name: 'Host', connected: true } });
+  assert.ok(toastsB.some((x) => x.k === 'room.reconnected'));
+});

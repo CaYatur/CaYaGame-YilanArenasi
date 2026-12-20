@@ -57,7 +57,13 @@ async function boot() {
   renderAll();
   G.on('lang', () => { G.i18n.apply(); renderAll(); });
   G.on('player', () => renderMe());
-  G.on('pause', () => { if (session && session.kind === 'local' && !session.paused && !session.ended) togglePause(); });
+  G.on('pause', () => { controls.reset(); if (session && session.kind === 'local' && !session.paused && !session.ended) togglePause(); });
+  G.on('resume', () => { if (net && G.rooms.inRoom) net.requestSync(); });
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', () => controls.reset());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { controls.reset(); return; }
+    if (net && G.rooms.inRoom) net.requestSync();
+  });
   G.on('room', () => onRoom());
   G.on('room-closed', () => { if (net) { toast(t('room.closed'), 'bad'); leaveOnline(false); } });
   G.on('kicked', () => { if (net) { toast(t('room.kicked'), 'bad'); leaveOnline(false); } });
@@ -561,7 +567,10 @@ function hud(sim, myId) {
       board.dataset.key = k2; board.textContent = '';
       for (const x of list) {
         const skin = skinById(x.skin); const tc = sim.cfg.teams ? TEAM_COLORS[x.team & 1] : null;
-        board.appendChild(el('li', { class: (x.id === myId || (session && session.ids && session.ids.includes(x.id)) ? 'me' : '') + (x.alive ? '' : ' dead') }, el('i', { style: `background:${(tc || skin).a}` }), el('span', { text: x.name }), el('b', { text: String(x.score) })));
+        const canRep = session && session.kind === 'online' && net && !x.bot && x.id !== myId;
+        const repBtn = canRep ? el('button', { type: 'button', class: 'report-btn', text: t('room.report'), 'aria-label': t('room.reportAria', { name: x.name }), 'data-report-id': x.id }) : null;
+        if (repBtn) repBtn.addEventListener('click', () => { net.report(x.id); });
+        board.appendChild(el('li', { class: (x.id === myId || (session && session.ids && session.ids.includes(x.id)) ? 'me' : '') + (x.alive ? '' : ' dead') }, el('i', { style: `background:${(tc || skin).a}` }), el('span', { text: x.name }), el('b', { text: String(x.score) }), repBtn));
       }
     }
     board.hidden = false;
@@ -675,12 +684,15 @@ function renderRoom() {
   const ps = seated(G.rooms.players);
   ps.forEach((p, n) => {
     const skin = skinById(net.skinOf(p.id));
-    ul.appendChild(el('li', { class: p.id === G.rooms.me ? 'me' : '' },
+    const repBtn = p.id !== G.rooms.me ? el('button', { type: 'button', class: 'report-btn', text: t('room.report'), 'aria-label': t('room.reportAria', { name: p.name || '?' }), 'data-report-id': p.id }) : null;
+    if (repBtn) repBtn.addEventListener('click', () => { net.report(p.id); });
+    ul.appendChild(el('li', { class: (p.id === G.rooms.me ? 'me' : '') + (p.connected === false ? ' off' : '') },
       el('i', { class: 'swatch', style: `background:linear-gradient(90deg,${skin.a},${skin.b})` }),
       el('span', { class: 'name', text: p.name || '?' }),
       S.teams ? el('span', { class: 'team-pill t' + (n % 2), text: t('team.' + (n % 2)) }) : null,
       p.id === G.rooms.hostId ? el('span', { class: 'badge', text: t('room.host') }) : null,
-      p.connected === false ? el('small', { text: t('room.dropped') }) : null));
+      p.connected === false ? el('small', { text: t('room.dropped') }) : null,
+      repBtn));
   });
   for (let b = 1; b <= S.bots && ps.length + b <= 10; b++) ul.appendChild(el('li', { class: 'bot' }, el('i', { class: 'swatch' }), el('span', { class: 'name', text: `BOT-${b} · ${t('bot.' + S.botLevel)}` })));
   const f = $('room-form'); f.textContent = '';

@@ -125,7 +125,7 @@ function offlineSdk() {
     ui: { signIn: async () => false, toast: async () => true, lobby: notInRoom, fullscreen: async (on) => { try { if (on !== false) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) { /* */ } } },
     rooms: {
       inRoom: false, info: null, code: null, me: player.id, isHost: false, hostId: null, players: [], state: {},
-      openLobby: notInRoom, quickJoin: notInRoom, create: notInRoom, join: notInRoom, leave: async () => true, send: notInRoom, setState: notInRoom, setMyState: notInRoom,
+      openLobby: notInRoom, quickJoin: notInRoom, create: notInRoom, join: notInRoom, leave: async () => true, send: notInRoom, setState: notInRoom, setMyState: notInRoom, report: async () => ({ ok: true, local: true }),
     },
   };
   return api;

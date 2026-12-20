@@ -18,6 +18,13 @@ export class Controls {
     }
   }
 
+  reset() {
+    this.swipe = null;
+    for (let p = 0; p < 2; p++) {
+      if (this.boostKeys[p].size) { this.boostKeys[p].clear(); this.onBoost(p, false); }
+    }
+  }
+
   key(e) {
     this.onAny();
     if (!this.active) return;

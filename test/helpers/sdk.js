@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const candidates = [process.env.CAYAGAME_SDK, ...['GameCaYaDev-System', 'gamecayadev-system'].map((d) => path.join(here, '..', '..', '..', d, 'public', 'sdk', 'v1', 'cayagame.js'))].filter(Boolean);
+const candidates = [process.env.CAYAGAME_SDK, path.join(here, '..', '..', 'game', 'vendor', 'cayagame.js'), ...['GameCaYaDev-System', 'gamecayadev-system'].map((d) => path.join(here, '..', '..', '..', d, 'public', 'sdk', 'v1', 'cayagame.js'))].filter(Boolean);
 export const SDK_PATH = candidates.find((p) => fs.existsSync(p)) || null;
 
 export function sdkInstance() {

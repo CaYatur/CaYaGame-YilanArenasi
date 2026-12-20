@@ -71,8 +71,14 @@ export class OnlineArena {
     on('message', (e) => this.message(e));
     on('state', (e) => { if (e.key === 'match') this.matchChanged(); else if (e.key.startsWith('players.')) this.onChange(this.match); });
     on('player-join', (p) => this.playerJoin(p));
+    on('player-update', () => this.onChange(this.match));
+    on('player-disconnect', (p) => this.playerDisconnect(p));
+    on('player-reconnect', (p) => this.playerReconnect(p));
     on('player-leave', (p) => this.playerLeave(p));
-    on('host', () => this.hostChanged());
+    on('host', (hostId) => this.hostChanged(hostId));
+    on('room-sync', () => this.requestSync());
+    on('net', (d) => { if (d && d.rejoined) this.requestSync(); });
+    on('start', () => { if (this.isHost && (!this.match || this.match.phase === 'lobby')) this.begin(); });
   }
 
   get match() { return this.G.rooms.state.match || null; }
@@ -120,6 +126,7 @@ export class OnlineArena {
     if (!this.isHost || (m && m.phase === 'play')) return false;
     const settings = this.settings;
     this.sim = buildRound(settings, this.G.rooms.players, (id) => this.skinOf(id));
+    if (this.G.rooms.setProps) this.G.rooms.setProps({ started: true }).catch(() => {});
     this.write({ phase: 'play', round: (m ? m.round : 0) + 1, settings, results: null, startedAt: Date.now() });
     this.persist();
     this.run();
@@ -142,13 +149,50 @@ export class OnlineArena {
     this.onChange(m);
   }
 
-  hostChanged() {
+  hostChanged(hostId) {
     if (!this.G.rooms.inRoom) return;
     const m = this.match;
+    const resumed = this.isHost && m && m.phase === 'play' && !this.sim;
     if (this.isHost) {
-      if (m && m.phase === 'play' && !this.sim) this.resume();
+      if (resumed) this.resume();
     } else if (this.loop) { this.halt(); this.sim = null; }
+    if (hostId && !resumed) {
+      const hp = this.G.rooms.players.find((x) => x.id === hostId);
+      if (hp) this.onToast('room.hostChanged', { name: hp.name || '?' });
+    }
     this.onChange(m);
+  }
+
+  requestSync() {
+    if (!this.G.rooms.inRoom) return;
+    this.lastInput = { d: -1, b: false };
+    if (this.isHost) {
+      const m = this.match;
+      if (m && m.phase === 'play' && !this.sim) this.resume();
+    } else {
+      this.G.rooms.send({ t: 'hello' }, { to: 'host' }).catch(() => {});
+    }
+    this.onChange(this.match);
+  }
+
+  report(playerId) {
+    if (!playerId || playerId === this.me || !this.G.rooms || typeof this.G.rooms.report !== 'function') return Promise.resolve(false);
+    try { return Promise.resolve(this.G.rooms.report(playerId)).catch(() => false); }
+    catch (_) { return Promise.resolve(false); }
+  }
+
+  playerDisconnect(p) {
+    if (this.isHost && this.sim && p && p.id) this.sim.input(p.id, undefined, false);
+    this.onChange(this.match);
+  }
+
+  playerReconnect(p) {
+    if (p && p.id !== this.me) this.onToast('room.reconnected', { name: p.name || '?' });
+    if (this.isHost && this.sim && this.sim.phase === 'play' && p && p.id) {
+      if (!p.spectator && !this.sim.snake(p.id)) this.addLate(this.sim, p);
+      this.G.rooms.send({ t: 's', d: this.sim.snapshot(), ev: [] }, { to: p.id }).catch(() => {});
+    }
+    this.onChange(this.match);
   }
 
   /** Yeni host: oda durumundaki son kayıttan sürdürür; kayıt yoksa turu yeniden kurar. */

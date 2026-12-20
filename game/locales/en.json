@@ -5,13 +5,24 @@
   "back": "Back",
   "on": "On",
   "off": "Off",
-  "menu": { "settings": "Settings", "skins": "Skins", "achievements": "Achievements", "leaderboards": "Leaderboards", "help": "How to play" },
+  "menu": {
+    "settings": "Settings",
+    "skins": "Skins",
+    "achievements": "Achievements",
+    "leaderboards": "Leaderboards",
+    "help": "How to play"
+  },
   "mode": {
-    "classic": "Classic", "classicDesc": "15 levels, obstacle maps, three lives.",
-    "arena": "Arena", "arenaDesc": "Against bots or two players on one device.",
-    "online": "Online", "onlineDesc": "Open a room and invite friends, up to 8 players.", "onlineMeta": "Free-for-all or teams",
+    "classic": "Classic",
+    "classicDesc": "15 levels, obstacle maps, three lives.",
+    "arena": "Arena",
+    "arenaDesc": "Against bots or two players on one device.",
+    "online": "Online",
+    "onlineDesc": "Open a room and invite friends, up to 8 players.",
+    "onlineMeta": "Free-for-all or teams",
     "daily": "Daily challenge",
-    "endless": "Endless", "endlessDesc": "Open edges, faster every five bites."
+    "endless": "Endless",
+    "endlessDesc": "Open edges, faster every five bites."
   },
   "meta": {
     "classic": "Level {level} / {total}",
@@ -30,96 +41,313 @@
     }
   },
   "player": {
-    "guest": "Guest", "you": "You", "name": "Your name", "namePlaceholder": "Player name", "save": "Save", "saved": "Name saved.",
-    "badName": "Use at least 2 letters.", "signIn": "Sign in with cayadev.com to keep scores and saves everywhere",
+    "guest": "Guest",
+    "you": "You",
+    "name": "Your name",
+    "namePlaceholder": "Player name",
+    "save": "Save",
+    "saved": "Name saved.",
+    "badName": "Use at least 2 letters.",
+    "signIn": "Sign in with cayadev.com to keep scores and saves everywhere",
     "stats": "{games} games · longest {longest} · {kills} takedowns"
   },
-  "levels": { "lead": "Eat enough food to open the exit gate, then slide through it. Every level is a little faster.", "aria": "Level {n}", "locked": "Locked", "goal": "{n} food" },
+  "levels": {
+    "lead": "Eat enough food to open the exit gate, then slide through it. Every level is a little faster.",
+    "aria": "Level {n}",
+    "locked": "Locked",
+    "goal": "{n} food"
+  },
   "setup": {
-    "type": "Game type", "ffa": "Free-for-all", "teams": "Teams",
-    "bots": "Bots", "botLevel": "Bot difficulty", "map": "Map", "minutes": "Length", "min": "{n} min",
-    "players": "On this device", "one": "One player", "two": "Two players", "p2skin": "Player 2 skin", "p2name": "Player 2",
+    "type": "Game type",
+    "ffa": "Free-for-all",
+    "teams": "Teams",
+    "bots": "Bots",
+    "botLevel": "Bot difficulty",
+    "map": "Map",
+    "minutes": "Length",
+    "min": "{n} min",
+    "players": "On this device",
+    "one": "One player",
+    "two": "Two players",
+    "p2skin": "Player 2 skin",
+    "p2name": "Player 2",
     "twoHint": "Player 1: arrow keys, Enter or right Shift to boost. Player 2: WASD, Space or left Shift to boost.",
     "start": "Start"
   },
-  "bot": { "easy": "Easy", "normal": "Medium", "hard": "Hard" },
-  "style": { "open": "Open field", "pillars": "Pillars", "cross": "Cross", "rooms": "Rooms", "ring": "Ring", "maze": "Maze" },
-  "team": { "0": "Red", "1": "Blue" },
+  "bot": {
+    "easy": "Easy",
+    "normal": "Medium",
+    "hard": "Hard"
+  },
+  "style": {
+    "open": "Open field",
+    "pillars": "Pillars",
+    "cross": "Cross",
+    "rooms": "Rooms",
+    "ring": "Ring",
+    "maze": "Maze"
+  },
+  "team": {
+    "0": "Red",
+    "1": "Blue"
+  },
   "hud": {
-    "score": "Score", "length": "Length", "lives": "Lives", "boost": "Boost", "go": "Go!",
-    "level": "Level {n}", "goal": "{n} / {goal} food", "exitOpen": "Exit open!", "speed": "Speed {v}",
-    "lifeLost": "Life lost · {n} left", "respawn": "Back in {n} s"
+    "score": "Score",
+    "length": "Length",
+    "lives": "Lives",
+    "boost": "Boost",
+    "go": "Go!",
+    "level": "Level {n}",
+    "goal": "{n} / {goal} food",
+    "exitOpen": "Exit open!",
+    "speed": "Speed {v}",
+    "lifeLost": "Life lost · {n} left",
+    "respawn": "Back in {n} s"
   },
-  "pause": { "title": "Paused", "resume": "Resume", "restart": "Restart", "quit": "Back to menu" },
+  "pause": {
+    "title": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "quit": "Back to menu"
+  },
   "res": {
-    "gameOver": "Game over", "timeUp": "Time's up", "win": "You won!", "place": "You finished #{n}", "teamWin": "Your team won!", "teamLose": "Your team lost",
-    "roundOver": "Round over", "levelClear": "Level {n} cleared!", "allClear": "All levels cleared!", "flawless": "No lives lost: three stars.",
-    "reached": "You reached level {n}.", "dailySub": "Daily streak: {streak} days",
-    "levelScore": "Level score", "bonus": "Finish bonus", "total": "Total", "longest": "Longest", "best": "Best",
+    "gameOver": "Game over",
+    "timeUp": "Time's up",
+    "win": "You won!",
+    "place": "You finished #{n}",
+    "teamWin": "Your team won!",
+    "teamLose": "Your team lost",
+    "roundOver": "Round over",
+    "levelClear": "Level {n} cleared!",
+    "allClear": "All levels cleared!",
+    "flawless": "No lives lost: three stars.",
+    "reached": "You reached level {n}.",
+    "dailySub": "Daily streak: {streak} days",
+    "levelScore": "Level score",
+    "bonus": "Finish bonus",
+    "total": "Total",
+    "longest": "Longest",
+    "best": "Best",
     "kd": "{k} takedowns · {d} deaths · length {len}",
-    "retry": "Try again", "next": "Next level", "levels": "Levels", "menu": "Menu", "again": "New round", "setup": "Settings"
+    "retry": "Try again",
+    "next": "Next level",
+    "levels": "Levels",
+    "menu": "Menu",
+    "again": "New round",
+    "setup": "Settings"
   },
-  "rec": { "classic": "New record: {v}", "endless": "New record: {v}", "arena": "Arena record: {v}", "longest": "Longest snake: {v}", "dailyStreak": "Daily streak: {v}" },
+  "rec": {
+    "classic": "New record: {v}",
+    "endless": "New record: {v}",
+    "arena": "Arena record: {v}",
+    "longest": "Longest snake: {v}",
+    "dailyStreak": "Daily streak: {v}"
+  },
   "room": {
-    "title": "Room", "code": "Code {code}", "players": "Players", "settings": "Round settings", "start": "Start round", "next": "New round",
-    "toLobby": "Back to room", "leave": "Leave room", "host": "Host", "dropped": "disconnected",
-    "waitHost": "The host starts the round.", "waitNext": "The host will start the next round.",
-    "joined": "{name} joined.", "left": "{name} left.", "resumed": "The host changed, the game goes on.",
-    "roundStart": "Round {n}!", "needName": "Enter your name first to play online.", "offline": "Online play works on game.cayadev.com.",
-    "fail": "Could not join the room.", "closed": "The room was closed.", "kicked": "You were removed from the room."
+    "title": "Room",
+    "code": "Code {code}",
+    "players": "Players",
+    "settings": "Round settings",
+    "start": "Start round",
+    "next": "New round",
+    "toLobby": "Back to room",
+    "leave": "Leave room",
+    "host": "Host",
+    "dropped": "disconnected",
+    "waitHost": "The host starts the round.",
+    "waitNext": "The host will start the next round.",
+    "joined": "{name} joined.",
+    "left": "{name} left.",
+    "resumed": "The host changed, the game goes on.",
+    "roundStart": "Round {n}!",
+    "needName": "Enter your name first to play online.",
+    "offline": "Online play works on game.cayadev.com.",
+    "fail": "Could not join the room.",
+    "closed": "The room was closed.",
+    "kicked": "You were removed from the room.",
+    "report": "Report",
+    "reportAria": "Report {name}",
+    "reconnected": "{name} reconnected.",
+    "hostChanged": "{name} is now the host."
   },
   "skins": {
     "lead": "Skins unlock with achievements. Your skin shows in online rooms too.",
-    "selected": "Selected", "lockedBy": "Unlock: {name}", "unlocked": "new skin: {name}",
-    "pattern": { "scales": "Scaled", "solid": "Plain", "dots": "Spotted", "bands": "Banded", "glow": "Glowing", "stripes": "Striped", "stars": "Starry", "rainbow": "Rainbow" }
+    "selected": "Selected",
+    "lockedBy": "Unlock: {name}",
+    "unlocked": "new skin: {name}",
+    "pattern": {
+      "scales": "Scaled",
+      "solid": "Plain",
+      "dots": "Spotted",
+      "bands": "Banded",
+      "glow": "Glowing",
+      "stripes": "Striped",
+      "stars": "Starry",
+      "rainbow": "Rainbow"
+    }
   },
   "skin": {
-    "mint": "Mint", "ember": "Ember", "sky": "Sky", "violet": "Violet", "sun": "Sun", "rose": "Rose", "lime": "Lime",
-    "neon": "Neon", "zebra": "Zebra", "tiger": "Tiger", "galaxy": "Galaxy", "rainbow": "Rainbow", "ice": "Ice", "lava": "Lava", "royal": "Royal gold"
+    "mint": "Mint",
+    "ember": "Ember",
+    "sky": "Sky",
+    "violet": "Violet",
+    "sun": "Sun",
+    "rose": "Rose",
+    "lime": "Lime",
+    "neon": "Neon",
+    "zebra": "Zebra",
+    "tiger": "Tiger",
+    "galaxy": "Galaxy",
+    "rainbow": "Rainbow",
+    "ice": "Ice",
+    "lava": "Lava",
+    "royal": "Royal gold"
   },
   "power": {
-    "speed": { "name": "Speed", "desc": "Move faster for 6 seconds." },
-    "shield": { "name": "Shield", "desc": "Survive one crash; bounce off walls." },
-    "ghost": { "name": "Ghost", "desc": "Pass through snakes for 5 seconds (not walls)." },
-    "magnet": { "name": "Magnet", "desc": "Nearby food comes to you for 8 seconds." },
-    "double": { "name": "Double points", "desc": "Food is worth twice as much for 10 seconds." }
+    "speed": {
+      "name": "Speed",
+      "desc": "Move faster for 6 seconds."
+    },
+    "shield": {
+      "name": "Shield",
+      "desc": "Survive one crash; bounce off walls."
+    },
+    "ghost": {
+      "name": "Ghost",
+      "desc": "Pass through snakes for 5 seconds (not walls)."
+    },
+    "magnet": {
+      "name": "Magnet",
+      "desc": "Nearby food comes to you for 8 seconds."
+    },
+    "double": {
+      "name": "Double points",
+      "desc": "Food is worth twice as much for 10 seconds."
+    }
   },
   "ach": {
-    "secret": "Secret achievement", "secretDesc": "Keep playing to reveal it.", "unlocksSkin": "Unlocks skin: {name}",
-    "first-food": { "name": "First bite", "desc": "Eat your first food." },
-    "classic-5": { "name": "Halfway there", "desc": "Clear level 5 in Classic." },
-    "classic-15": { "name": "Last stop", "desc": "Clear all 15 Classic levels." },
-    "flawless": { "name": "Flawless", "desc": "Clear a level without losing a life." },
-    "long-50": { "name": "Long road", "desc": "Reach a length of 50." },
-    "long-100": { "name": "Giant snake", "desc": "Reach a length of 100." },
-    "endless-1000": { "name": "To infinity", "desc": "Score 1000 points in Endless." },
-    "daily-first": { "name": "Daily challenger", "desc": "Finish a daily challenge." },
-    "daily-streak-3": { "name": "Three in a row", "desc": "Play the daily challenge three days in a row." },
-    "daily-streak-7": { "name": "One week", "desc": "Play the daily challenge seven days in a row." },
-    "arena-win": { "name": "Arena champion", "desc": "Finish an arena round in first place." },
-    "online-win": { "name": "Online victory", "desc": "Finish first in a room with other players." },
-    "kills-10": { "name": "Hunter", "desc": "Make 10 snakes crash into you." },
-    "kills-50": { "name": "Predator", "desc": "Get 50 takedowns in total." },
-    "streak-3": { "name": "Hat trick", "desc": "Get 3 takedowns in one round without dying." },
-    "team-win": { "name": "Team spirit", "desc": "Win in Teams mode." },
-    "power-all": { "name": "Power collector", "desc": "Use all five power-ups." },
-    "gold-10": { "name": "Gold digger", "desc": "Eat 10 golden food in total." }
+    "secret": "Secret achievement",
+    "secretDesc": "Keep playing to reveal it.",
+    "unlocksSkin": "Unlocks skin: {name}",
+    "first-food": {
+      "name": "First bite",
+      "desc": "Eat your first food."
+    },
+    "classic-5": {
+      "name": "Halfway there",
+      "desc": "Clear level 5 in Classic."
+    },
+    "classic-15": {
+      "name": "Last stop",
+      "desc": "Clear all 15 Classic levels."
+    },
+    "flawless": {
+      "name": "Flawless",
+      "desc": "Clear a level without losing a life."
+    },
+    "long-50": {
+      "name": "Long road",
+      "desc": "Reach a length of 50."
+    },
+    "long-100": {
+      "name": "Giant snake",
+      "desc": "Reach a length of 100."
+    },
+    "endless-1000": {
+      "name": "To infinity",
+      "desc": "Score 1000 points in Endless."
+    },
+    "daily-first": {
+      "name": "Daily challenger",
+      "desc": "Finish a daily challenge."
+    },
+    "daily-streak-3": {
+      "name": "Three in a row",
+      "desc": "Play the daily challenge three days in a row."
+    },
+    "daily-streak-7": {
+      "name": "One week",
+      "desc": "Play the daily challenge seven days in a row."
+    },
+    "arena-win": {
+      "name": "Arena champion",
+      "desc": "Finish an arena round in first place."
+    },
+    "online-win": {
+      "name": "Online victory",
+      "desc": "Finish first in a room with other players."
+    },
+    "kills-10": {
+      "name": "Hunter",
+      "desc": "Make 10 snakes crash into you."
+    },
+    "kills-50": {
+      "name": "Predator",
+      "desc": "Get 50 takedowns in total."
+    },
+    "streak-3": {
+      "name": "Hat trick",
+      "desc": "Get 3 takedowns in one round without dying."
+    },
+    "team-win": {
+      "name": "Team spirit",
+      "desc": "Win in Teams mode."
+    },
+    "power-all": {
+      "name": "Power collector",
+      "desc": "Use all five power-ups."
+    },
+    "gold-10": {
+      "name": "Gold digger",
+      "desc": "Eat 10 golden food in total."
+    }
   },
   "board": {
-    "classic-score": "Classic", "endless-score": "Endless", "arena-score": "Arena", "longest": "Longest", "daily-streak": "Daily streak",
-    "loading": "Loading…", "local": "Leaderboards work on game.cayadev.com. Your best: {v}", "empty": "No one yet. Your best: {v}",
-    "me": "Your rank: {rank} · {v}", "mine": "Your best: {v}"
+    "classic-score": "Classic",
+    "endless-score": "Endless",
+    "arena-score": "Arena",
+    "longest": "Longest",
+    "daily-streak": "Daily streak",
+    "loading": "Loading…",
+    "local": "Leaderboards work on game.cayadev.com. Your best: {v}",
+    "empty": "No one yet. Your best: {v}",
+    "me": "Your rank: {rank} · {v}",
+    "mine": "Your best: {v}"
   },
   "help": {
-    "goal": { "title": "Goal", "body": "Eat and grow. Don't hit a wall, another snake or your own body. Golden food is worth 50 points and three segments, but it disappears quickly." },
-    "controls": { "title": "Controls", "body": "Keyboard: arrows or WASD; Space or Shift to boost; Esc or P to pause. Gamepad: d-pad or left stick, A to boost. Phone: swipe the screen; you can turn on on-screen arrows in Settings." },
-    "arena": { "title": "Arena rules", "body": "A snake whose head hits your body dies and the takedown is yours. Head-on, the longer snake wins; equal snakes both die. Dead snakes turn into food. Boosting is faster but costs length. In Teams mode teammates pass through each other. You respawn three seconds after dying. When time runs out, the highest score wins." },
-    "classic": { "title": "Classic", "body": "Eat the target amount of food to open the exit gate, then enter it to reach the next level. You have three lives. Clearing a level without losing a life earns three stars. Some maps have open edges, some have a gate between two corners." },
-    "daily": { "title": "Daily challenge", "body": "Everyone plays the same map and twist on the same day. You get two minutes and one life. Play every day to grow your streak." },
-    "powers": { "title": "Power-ups" }
+    "goal": {
+      "title": "Goal",
+      "body": "Eat and grow. Don't hit a wall, another snake or your own body. Golden food is worth 50 points and three segments, but it disappears quickly."
+    },
+    "controls": {
+      "title": "Controls",
+      "body": "Keyboard: arrows or WASD; Space or Shift to boost; Esc or P to pause. Gamepad: d-pad or left stick, A to boost. Phone: swipe the screen; you can turn on on-screen arrows in Settings."
+    },
+    "arena": {
+      "title": "Arena rules",
+      "body": "A snake whose head hits your body dies and the takedown is yours. Head-on, the longer snake wins; equal snakes both die. Dead snakes turn into food. Boosting is faster but costs length. In Teams mode teammates pass through each other. You respawn three seconds after dying. When time runs out, the highest score wins."
+    },
+    "classic": {
+      "title": "Classic",
+      "body": "Eat the target amount of food to open the exit gate, then enter it to reach the next level. You have three lives. Clearing a level without losing a life earns three stars. Some maps have open edges, some have a gate between two corners."
+    },
+    "daily": {
+      "title": "Daily challenge",
+      "body": "Everyone plays the same map and twist on the same day. You get two minutes and one life. Play every day to grow your streak."
+    },
+    "powers": {
+      "title": "Power-ups"
+    }
   },
   "settings": {
-    "sound": "Sound", "fx": "Effects", "fxHigh": "Full", "fxLow": "Reduced", "grid": "Grid dots", "dpad": "On-screen arrows", "auto": "Auto",
-    "language": "Language", "reducedOn": "Reduce motion is on for your device: no shake or bobbing."
+    "sound": "Sound",
+    "fx": "Effects",
+    "fxHigh": "Full",
+    "fxLow": "Reduced",
+    "grid": "Grid dots",
+    "dpad": "On-screen arrows",
+    "auto": "Auto",
+    "language": "Language",
+    "reducedOn": "Reduce motion is on for your device: no shake or bobbing."
   }
 }
