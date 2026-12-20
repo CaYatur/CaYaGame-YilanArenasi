@@ -1,6 +1,6 @@
 # Snake Arena
 
-[Türkçe](README.md)
+[Türkçe](README.md) · Player guide: [ABOUT.en.md](ABOUT.en.md) · [ABOUT.tr.md](ABOUT.tr.md)
 
 ![Snake Arena](game/assets/cover.png)
 

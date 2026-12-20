@@ -1,6 +1,6 @@
 # Yılan Arenası
 
-[English](README.en.md)
+[English](README.en.md) · Oyuncu tanıtımı: [ABOUT.tr.md](ABOUT.tr.md) · [ABOUT.en.md](ABOUT.en.md)
 
 ![Yılan Arenası](game/assets/cover.png)
 
