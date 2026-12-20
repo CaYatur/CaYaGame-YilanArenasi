@@ -53,8 +53,11 @@ export class Controls {
 
   /** Oyun kolları her karede yoklanır. */
   pollPads() {
-    if (!this.active || typeof navigator === 'undefined' || !navigator.getGamepads) return;
-    const pads = Array.from(navigator.getGamepads() || []).filter(Boolean);
+    if (!this.active || this.padsBlocked || typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    let list;
+    // İzin politikası oyun kolunu engelliyorsa (SecurityError) bu oturumda bir daha yoklanmaz; oyun döngüsü kırılmaz
+    try { list = navigator.getGamepads() || []; } catch (e) { this.padsBlocked = true; return; }
+    const pads = Array.from(list).filter(Boolean);
     pads.forEach((gp, n) => {
       const p = this.twoPlayer ? Math.min(1, n) : 0;
       if (!this.twoPlayer && n > 0) return;

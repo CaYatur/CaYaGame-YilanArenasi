@@ -139,6 +139,8 @@ export class OnlineArena {
     if (!this.isHost || !m) return false;
     this.halt(); this.sim = null;
     this.write({ ...m, phase: 'lobby', results: null });
+    // Lobiye dönüldü: oda sitede yeniden "Bekliyor" görünsün
+    if (this.G.rooms.setProps) this.G.rooms.setProps({ started: false }).catch(() => {});
     return true;
   }
 
