@@ -64,6 +64,7 @@ export class Sim {
     this.exitOpen = false;
     this.itemTimer = 5 * TICK_RATE;
     this.speedBonus = 0;          // sonsuz kip hızlanması
+    this.away = {};               // ayrılan oyuncuların tur kaydı: aynı kimlikle dönünce puanı geri gelir
     this.events = [];
   }
 
@@ -76,6 +77,8 @@ export class Sim {
       body: [], dir: 1, q: [], acc: 0, alive: false, respawn: 0, grow: 0, score: 0, kills: 0, deaths: 0, maxLen: 0,
       inv: 0, boost: false, boostAcc: 0, pw: freshPowers(), lastTail: -1, streak: 0, ate: 0, bestStreak: 0,
     };
+    const back = !bot && this.away[s.id];
+    if (back) { Object.assign(s, back); delete this.away[s.id]; }
     this.snakes.push(s);
     this.spawn(s);
     return s;
@@ -85,6 +88,7 @@ export class Sim {
     const s = this.snake(id);
     if (!s) return;
     if (s.alive) this.dropBody(s);
+    if (!s.bot) this.away[s.id] = { score: s.score, kills: s.kills, deaths: s.deaths, maxLen: s.maxLen, team: s.team, ate: s.ate, bestStreak: s.bestStreak };
     this.snakes = this.snakes.filter((x) => x !== s);
     this.events.push({ e: 'leave', id: s.id });
   }
@@ -414,6 +418,7 @@ export class Sim {
       ]),
       f: this.foods.flatMap((f) => [f.i, f.k, f.x]),
       i: this.items.flatMap((it) => [it.i, it.k, it.x]),
+      aw: this.away,
     };
   }
 
@@ -427,6 +432,7 @@ export class Sim {
       pw: { speed: a[18], shield: a[19], ghost: a[20], magnet: a[21], double: a[22] }, lastTail: a[23], streak: a[24], ate: a[25], bestStreak: a[26],
       body: decodeBody(sim.map, a[27]),
     }));
+    sim.away = d.aw && typeof d.aw === 'object' ? { ...d.aw } : {};
     for (let n = 0; n + 2 < d.f.length; n += 3) sim.foods.push({ i: d.f[n], k: d.f[n + 1], x: d.f[n + 2] });
     for (let n = 0; n + 2 < d.i.length; n += 3) sim.items.push({ i: d.i[n], k: d.i[n + 1], x: d.i[n + 2] });
     return sim;

@@ -133,3 +133,57 @@ test('SDK 1.0.3: Bildir, sekme dönüşü (room-sync / net rejoin) ve bağlantı
   B._internal.handleEvent('room.player', { event: 'reconnect', player: { id: A.rooms.me, name: 'Host', connected: true } });
   assert.ok(toastsB.some((x) => x.k === 'room.reconnected'));
 });
+
+test('sayfadan çıkıp yeni bağlantıyla dönen oyuncu aynı kimlikle tanınır, puanı ve takımı korunur, oynayabilir (iki sekme)', { skip: !SDK_PATH && 'SDK yok', timeout: 20000 }, async (t) => {
+  const A = sdkInstance(); const B = sdkInstance();
+  const opts = { languages: { default: 'tr', supported: ['tr'] }, manifest: false };
+  await A.init(opts); await B.init(opts);
+  await B.player.setName('Bora');
+  const na = new OnlineArena(A, { skin: 'mint' });
+  const nb = new OnlineArena(B, { skin: 'ember' });
+  let B2 = null; let nb2 = null;
+  t.after(async () => { na.dispose(); nb.dispose(); if (nb2) nb2.dispose(); for (const g of [A, B, B2]) if (g) await g.rooms.leave().catch(() => {}); });
+
+  await A.rooms.create({}); na.start();
+  await sleep(30);
+  await B.rooms.join('LOCAL'); nb.start();
+  await until(() => A.rooms.players.length === 2);
+  na.configure({ teams: true, bots: 2 });
+  await until(() => nb.settings.teams);
+  na.begin();
+  await until(() => nb.view && nb.view.phase === 'play');
+  const bid = B.rooms.me;
+  const before = na.sim.snake(bid);
+  before.score = 777; before.kills = 3;
+  const team = before.team;
+
+  // misafir sayfayı kapatır (bağlantı biter), sonra yeni sekmede aynı oyuncu olarak döner
+  nb.dispose(); await B.rooms.leave();
+  await until(() => !na.sim.snake(bid));
+  assert.equal(na.sim.away[bid].score, 777, 'ayrılanın tur kaydı tutuldu');
+  B2 = sdkInstance({ pid: bid });
+  await B2.init(opts);
+  assert.equal(B2.rooms.me === bid || B2.player.id === bid, true, 'aynı oyuncu kimliği');
+  nb2 = new OnlineArena(B2, { skin: 'ember' });
+  await B2.rooms.join('LOCAL'); nb2.start();
+  await until(() => na.sim.snake(bid), 5000);
+  const back = na.sim.snake(bid);
+  assert.ok(back, 'dönen oyuncu sahada');
+  assert.equal(back.score, 777, 'puan korundu');
+  assert.equal(back.kills, 3);
+  assert.equal(back.team, team, 'takım korundu');
+  assert.equal(na.sim.away[bid], undefined);
+  await until(() => nb2.view && nb2.view.snake(bid), 5000);
+  await until(() => nb2.match && nb2.match.phase === 'play', 3000);
+  assert.equal(nb2.match && nb2.match.phase, 'play', 'dönen oyuncu oyunu görüyor');
+  // oynayabiliyor: yön isteği host'a ulaşır
+  await until(() => na.sim.snake(bid).alive, 4000);
+  const want = (na.sim.snake(bid).dir + 1) & 3;
+  nb2.input(want, false);
+  await until(() => na.sim.snake(bid).dir === want || !na.sim.snake(bid).alive, 3000);
+  const s = na.sim.snake(bid);
+  assert.ok(s.dir === want || !s.alive, 'dönen oyuncunun girdisi uygulandı');
+  // host devrinde de kayıt taşınır
+  const snap = na.sim.snapshot();
+  assert.ok('aw' in snap);
+});

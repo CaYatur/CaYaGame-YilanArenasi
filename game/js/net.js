@@ -218,7 +218,8 @@ export class OnlineArena {
       sim.removeSnake(bot.id);
     }
     const counts = [0, 1].map((t) => sim.snakes.filter((s) => s.team === t).length);
-    sim.addSnake({ id: p.id, name: p.name || '?', skin: this.skinOf(p.id), team: counts[0] <= counts[1] ? 0 : 1 });
+    const was = sim.away[p.id];
+    sim.addSnake({ id: p.id, name: p.name || '?', skin: this.skinOf(p.id), team: was ? was.team : counts[0] <= counts[1] ? 0 : 1 });
   }
 
   playerJoin(p) {
