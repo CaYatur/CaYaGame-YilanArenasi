@@ -1,11 +1,13 @@
 {
   "title": "Snake Arena",
-  "tagline": "Classic snake, grown up: levels, a daily challenge, bots and real-time arenas with your friends.",
+  "tagline": "15 levels, a bot arena and online rooms.",
   "loading": "Loading…",
   "back": "Back",
   "on": "On",
   "off": "Off",
   "menu": {
+    "arena": "Enter the arena",
+    "online": "Play online",
     "settings": "Settings",
     "skins": "Skins",
     "achievements": "Achievements",
@@ -14,21 +16,13 @@
   },
   "mode": {
     "classic": "Classic",
-    "classicDesc": "15 levels, obstacle maps, three lives.",
     "arena": "Arena",
-    "arenaDesc": "Against bots or two players on one device.",
-    "online": "Online",
-    "onlineDesc": "Open a room and invite friends, up to 8 players.",
-    "onlineMeta": "Free-for-all or teams",
     "daily": "Daily challenge",
-    "endless": "Endless",
-    "endlessDesc": "Open edges, faster every five bites."
+    "endless": "Endless"
   },
   "meta": {
     "classic": "Level {level} / {total}",
     "best": "Best: {score}",
-    "wins": "{n, plural, one {# win} other {# wins}}",
-    "dailyNew": "Not played today · streak {streak}",
     "dailyToday": "Today: {score} · streak {streak}"
   },
   "daily": {
@@ -145,7 +139,6 @@
   },
   "room": {
     "title": "Room",
-    "code": "Code {code}",
     "players": "Players",
     "settings": "Round settings",
     "start": "Start round",

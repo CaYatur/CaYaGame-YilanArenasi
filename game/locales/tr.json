@@ -1,11 +1,13 @@
 {
   "title": "Yılan Arenası",
-  "tagline": "Klasik yılanın büyüğü: seviyeler, günlük meydan okuma, botlar ve arkadaşlarınla gerçek zamanlı arena.",
+  "tagline": "15 seviye, botlu arena ve çevrim içi odalar.",
   "loading": "Yükleniyor…",
   "back": "Geri",
   "on": "Açık",
   "off": "Kapalı",
   "menu": {
+    "arena": "Arenaya gir",
+    "online": "Çevrim içi oyna",
     "settings": "Ayarlar",
     "skins": "Kostümler",
     "achievements": "Başarımlar",
@@ -14,21 +16,13 @@
   },
   "mode": {
     "classic": "Klasik",
-    "classicDesc": "15 seviye, engelli haritalar, üç can.",
     "arena": "Arena",
-    "arenaDesc": "Botlara karşı ya da aynı cihazda iki kişi.",
-    "online": "Çevrim içi",
-    "onlineDesc": "Oda kur, arkadaşlarını çağır, 8 kişiye kadar.",
-    "onlineMeta": "Herkese karşı ya da takım",
     "daily": "Günün meydan okuması",
-    "endless": "Sonsuz",
-    "endlessDesc": "Kenarlar açık, her beş yemde hızlanır."
+    "endless": "Sonsuz"
   },
   "meta": {
     "classic": "Seviye {level} / {total}",
     "best": "En iyi: {score}",
-    "wins": "{n, plural, one {# birincilik} other {# birincilik}}",
-    "dailyNew": "Bugün oynanmadı · seri {streak}",
     "dailyToday": "Bugün: {score} · seri {streak}"
   },
   "daily": {
@@ -145,7 +139,6 @@
   },
   "room": {
     "title": "Oda",
-    "code": "Kod {code}",
     "players": "Oyuncular",
     "settings": "Tur ayarları",
     "start": "Turu başlat",

@@ -4,9 +4,9 @@
  */
 import { loadSdk } from './sdk.js';
 import { Sim, makeConfig, TICK_RATE, POWERS, POWER_TICKS } from './engine/sim.js';
-import { LEVELS, dateKey, dailyRules, ARENA_STYLES } from './engine/maps.js';
+import { LEVELS, dateKey, dailyRules, ARENA_STYLES, buildMap } from './engine/maps.js';
 import { BOT_LEVELS } from './engine/ai.js';
-import { Renderer, drawShowcase, drawPowerIcon, POWER_COLORS } from './render.js';
+import { Renderer, drawShowcase, drawMapThumb, drawPowerIcon, POWER_COLORS } from './render.js';
 import { Sfx } from './audio.js';
 import { Controls } from './input.js';
 import { OnlineArena, cleanSettings, seated } from './net.js';
@@ -29,7 +29,7 @@ const SCREENS = ['menu', 'levels', 'arena', 'room', 'play', 'skins', 'ach', 'boa
 const STEP_MS = 1000 / TICK_RATE;
 
 let G = null; let t = (k) => k; let P = null;
-let renderer = null; const sfx = new Sfx(); let controls = null;
+let renderer = null; let scene = null; let demo = null; const sfx = new Sfx(); let controls = null;
 let screen = 'menu'; const history = [];
 let session = null;    // yerel oyun ya da { kind: 'online' }
 let net = null;        // OnlineArena
@@ -46,6 +46,7 @@ async function boot() {
   await loadProfile();
 
   renderer = new Renderer($('stage'), { reduced, fx: P.settings.fx });
+  scene = new Renderer($('scene'), { reduced, fx: P.settings.fx });
   controls = new Controls({ onDir: playerDir, onBoost: playerBoost, onPause: togglePause, onAny: () => sfx.unlock() });
   controls.attachSwipe($('stage'));
   controls.attachPad($('touch'));
@@ -98,7 +99,7 @@ function commit(result) {
   for (const id of unlocked) {
     G.achievements.unlock(id).catch(() => {});
     const skin = skinFor(id);
-    toast(`🏆 ${t('ach.' + id + '.name')}` + (skin ? ` · ${t('skins.unlocked', { name: t('skin.' + skin) })}` : ''), 'good');
+    toast(`${t('ach.' + id + '.name')}` + (skin ? ` · ${t('skins.unlocked', { name: t('skin.' + skin) })}` : ''), 'good');
   }
   if (unlocked.length) sfx.play('ach');
   const submit = (board, v) => { if (v > 0) G.scores.submit(board, Math.round(v)).catch(() => {}); };
@@ -116,6 +117,7 @@ function show(name, push = true) {
   screen = name;
   for (const s of SCREENS) { const e = $('screen-' + s); if (e) e.hidden = s !== name; }
   controls.active = name === 'play';
+  layoutScene();
   if (name === 'play') { renderer.resize(); updateTouch(); }
   if (name === 'menu') renderMenu();
   if (name === 'levels') renderLevels();
@@ -135,9 +137,8 @@ function back() {
 }
 
 function wireUi() {
-  $('brand').addEventListener('click', () => { if (screen === 'play' || screen === 'room') return; show('menu'); });
-  $('btn-sound').addEventListener('click', () => { P.settings.sound = !P.settings.sound; applySettings(); saveProfile(); sfx.play('ui'); });
-  $('btn-settings').addEventListener('click', () => { if (screen === 'play') return; show('settings'); });
+  document.querySelectorAll('.sound-btn').forEach((b) => b.addEventListener('click', () => { P.settings.sound = !P.settings.sound; applySettings(); saveProfile(); sfx.play('ui'); }));
+  $('btn-settings').addEventListener('click', () => { sfx.play('ui'); show('settings'); });
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', back));
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { sfx.play('ui'); show(b.dataset.go); }));
   $('btn-skin-chip').addEventListener('click', () => show('skins'));
@@ -163,14 +164,13 @@ function wireUi() {
   $('pause-quit').addEventListener('click', () => { $('pause').hidden = true; if (session && session.kind === 'online') leaveOnline(true); else quitLocal(); });
   $('room-leave').addEventListener('click', () => leaveOnline(true));
   $('room-start').addEventListener('click', () => { if (net && net.begin()) sfx.play('count', { go: true }); });
-  window.addEventListener('resize', () => { if (screen === 'play') renderer.resize(); sizeHero(); });
+  window.addEventListener('resize', () => { if (screen === 'play') { renderer.resize(); layoutStage(); } layoutScene(); });
 }
 
 function applySettings() {
   sfx.enabled = P.settings.sound;
-  $('btn-sound').setAttribute('aria-pressed', String(P.settings.sound));
-  $('btn-sound').classList.toggle('muted', !P.settings.sound);
-  if (renderer) { renderer.reduced = reduced; renderer.fx = P.settings.fx; renderer.grid = P.settings.grid; renderer.layerKey = ''; }
+  document.querySelectorAll('.sound-btn').forEach((b) => { b.setAttribute('aria-pressed', String(P.settings.sound)); b.classList.toggle('muted', !P.settings.sound); });
+  for (const r of [renderer, scene]) if (r) { r.reduced = reduced; r.fx = P.settings.fx; r.grid = P.settings.grid; r.layerKey = ''; }
   document.documentElement.classList.toggle('reduced', reduced);
   updateTouch();
 }
@@ -181,6 +181,16 @@ function updateTouch() {
   $('touch').hidden = !on || screen !== 'play';
   const arena = session && (session.kind === 'online' || session.mode === 'arena');
   $('boost-btn').hidden = !arena;
+  layoutStage();
+}
+/** Göstergeler haritanın üstüne binmesin: üstte şerit, geniş ekranda sağda sıralama, dik telefonda altta tuşlar için yer. */
+function layoutStage() {
+  const w = window.innerWidth || 1280; const h = window.innerHeight || 720;
+  const arena = session && (session.kind === 'online' || session.mode === 'arena');
+  const narrow = w <= 700 || (w <= 1000 && h > w); const pad = !$('touch').hidden;
+  renderer.inset = { top: narrow ? 138 : 74, right: arena && !narrow ? 188 : 0, bottom: pad && h > w ? 190 : 0, left: pad && w > h ? 170 : 0 };
+  // Küçük harita koşma düğmesine binmez: dik ekranda üstüne, yatayda soluna geçer
+  renderer.mapShift = !(pad && arena) ? [0, 0] : h > w ? [0, 108] : [112, 0];
 }
 
 function renderAll() {
@@ -216,25 +226,44 @@ function renderMenu() {
   const day = dateKey(); const rules = dailyRules(day);
   $('daily-desc').textContent = t('daily.twist.' + rules.twist);
   const today = P.daily.scores[day];
-  $('meta-daily').textContent = today ? t('meta.dailyToday', { score: today, streak: P.daily.streak }) : t('meta.dailyNew', { streak: P.daily.streak });
+  if (today) $('daily-desc').textContent = t('meta.dailyToday', { score: today, streak: P.daily.streak });
   $('meta-classic').textContent = t('meta.classic', { level: P.classic.unlocked, total: LEVELS.length });
   $('meta-endless').textContent = P.best.endless ? t('meta.best', { score: P.best.endless }) : '';
-  $('meta-arena').textContent = P.stats.arenaWins ? t('meta.wins', { n: P.stats.arenaWins }) : '';
-  sizeHero();
 }
 
-let heroSized = false;
-function sizeHero() {
-  const c = $('hero'); if (!c.getBoundingClientRect) return;
-  const r = c.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr)); heroSized = true;
+/** Canlı sahne: menülerde botların oynadığı bir arena. Menüde kendi kostümünü taşıyan yılan izlenir, kurulumda seçilen harita görünür. */
+function layoutScene() {
+  if (!scene || screen === 'play') return;
+  const w = window.innerWidth || 1280; const h = window.innerHeight || 720;
+  scene.resize(); scene.cam.ready = false;
+  const side = screen === 'menu' || screen === 'arena';
+  $('scene').classList.toggle('dim', !side);
+  scene.scene = screen === 'arena' ? 'cover' : 'follow';
+  scene.inset = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (side && (w <= 700 || (w <= 1000 && h > w))) scene.inset.bottom = Math.max(0, h * 0.73 - w * 0.25);
+  else if (side) { const r = $('screen-' + screen).querySelector('.side-wrap').getBoundingClientRect(); scene.inset.left = Math.min(w * 0.7, Math.max(0, r.right + (screen === 'arena' ? 100 : 96) - h * 0.12)); }
 }
-function drawHero(now) {
-  const c = $('hero'); const ctx = c.getContext && c.getContext('2d');
-  if (!ctx || !heroSized) return;
-  drawShowcase(ctx, c.width, c.height, now, P.skin, { reduced, cell: Math.max(12, c.height / 7), len: 26 });
-  const s = $('me-skin'); const sc = s.getContext && s.getContext('2d');
-  if (sc) drawShowcase(sc, s.width, s.height, now, P.skin, { reduced, cell: 10, len: 12, wave: 0.8 });
+function newDemo(style) {
+  const sim = new Sim(makeConfig('arena', { mapKey: `a:${style}:1`, minutes: 5 }));
+  ['mint', 'ember', 'sky', 'violet', 'sun', 'rose', 'lime'].forEach((skin, n) => sim.addSnake({ id: 'd' + n, name: '', skin: n ? skin : P.skin, bot: n % 2 ? 'normal' : 'hard' }));
+  for (let k = 0; k < 240; k++) sim.step();
+  sim.drainEvents();
+  scene.reset();
+  return { sim, style, acc: 0, last: 0 };
+}
+function drawScene(now) {
+  const style = screen === 'arena' ? P.settings.style : screen === 'room' && net ? net.settings.style : demo ? demo.style : 'pillars';
+  if (!demo || demo.style !== style || demo.sim.phase !== 'play') demo = newDemo(style);
+  const s = demo.sim; const mine = s.snake('d0'); if (mine) mine.skin = P.skin;
+  if (!reduced) {
+    demo.acc += demo.last ? Math.min(150, now - demo.last) : 0;
+    for (let n = 0; demo.acc >= STEP_MS && n < 4; n++) { demo.acc -= STEP_MS; s.step(); scene.onEvents(s, s.drainEvents(), []); }
+  }
+  demo.last = now;
+  scene.draw(s, reduced ? 0 : Math.min(1, demo.acc / STEP_MS), now, { follow: 'd0' });
+  if (screen !== 'menu') return;
+  const c = $('me-skin'); const sc = c.getContext && c.getContext('2d');
+  if (sc) drawShowcase(sc, c.width, c.height, now, P.skin, { reduced, cell: 20, len: 9, wave: 0.8 });
 }
 
 // ------------------------------------------------------------ seviyeler
@@ -243,7 +272,10 @@ function renderLevels() {
   LEVELS.forEach((L) => {
     const locked = L.id > P.classic.unlocked;
     const stars = P.classic.stars[L.id] || 0;
+    const cv = el('canvas', { width: 256, height: 160, 'aria-hidden': 'true' });
+    const cx = cv.getContext && cv.getContext('2d'); if (cx) drawMapThumb(cx, 256, 160, buildMap('c:' + L.id));
     const b = el('button', { type: 'button', class: 'level' + (locked ? ' locked' : '') + (stars ? ' done' : ''), disabled: locked, 'aria-label': t('levels.aria', { n: L.id }) },
+      cv,
       el('b', { text: String(L.id) }),
       el('span', { class: 'stars', text: '★'.repeat(stars) + '☆'.repeat(3 - stars), 'aria-hidden': 'true' }),
       el('small', { text: locked ? t('levels.locked') : P.classic.best[L.id] ? t('meta.best', { score: P.classic.best[L.id] }) : t('levels.goal', { n: L.goal }) }));
@@ -254,10 +286,10 @@ function renderLevels() {
 
 // ------------------------------------------------------------ kurulum formu yardımcıları
 function seg(label, name, options, value, onChange, disabled = false) {
-  const wrap = el('div', { class: 'field' }, el('span', { class: 'field-label', text: label }));
+  const wrap = el('div', { class: 'field' + (options.length > 4 ? ' full' : '') }, el('span', { class: 'field-label', text: label }));
   const row = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': label });
   for (const [v, text] of options) {
-    const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(String(v) === String(value)), disabled, text });
+    const b = el('button', { type: 'button', class: 'seg-btn' + (String(v) === String(value) ? ' on' : ''), role: 'radio', 'aria-checked': String(String(v) === String(value)), disabled, text });
     b.addEventListener('click', () => { if (disabled) return; sfx.play('ui'); onChange(v); });
     row.appendChild(b);
   }
@@ -283,7 +315,7 @@ function renderArenaSetup() {
   }
   const start = el('button', { type: 'button', class: 'btn primary big', text: t('setup.start') });
   start.addEventListener('click', () => startArena());
-  f.appendChild(start);
+  f.appendChild(el('footer', { class: 'side-foot' }, start));
 }
 
 // ================================================================ yerel oyun
@@ -397,8 +429,8 @@ function playerBoost(p, on) {
 function frame(now) {
   requestAnimationFrame(frame);
   controls.pollPads();
-  if (screen === 'menu') { drawHero(now); return; }
-  if (screen !== 'play' || !session) return;
+  if (screen !== 'play') { drawScene(now); return; }
+  if (!session) return;
   if (session.kind === 'online') { onlineFrame(now); return; }
   const s = session; const sim = s.sim;
   if (s.countdown) {
@@ -511,7 +543,7 @@ function showResults({ title, sub = '', stats = [], ranking = null, myIds = [], 
   const nw = $('res-new'); nw.textContent = '';
   if (res) {
     for (const [k, v] of Object.entries(res.records || {})) nw.appendChild(el('span', { class: 'pill good', text: t('rec.' + k, { v }) }));
-    for (const id of res.unlocked || []) nw.appendChild(el('span', { class: 'pill gold', text: '🏆 ' + t('ach.' + id + '.name') }));
+    for (const id of res.unlocked || []) nw.appendChild(el('span', { class: 'pill gold', text: t('ach.' + id + '.name') }));
   }
   const act = $('res-actions'); act.textContent = '';
   actions.forEach(([label, fn, primary]) => { const b = el('button', { type: 'button', class: 'btn' + (primary ? ' primary' : ''), text: label }); b.addEventListener('click', () => { sfx.play('ui'); fn(); }); act.appendChild(b); });
@@ -529,7 +561,7 @@ function hud(sim, myId) {
   const mode = sim.cfg.mode;
   const livesBox = $('hud-lives-box');
   livesBox.hidden = !(session && session.kind === 'local' && session.mode === 'classic');
-  if (!livesBox.hidden) $('hud-lives').textContent = '♥'.repeat(Math.max(0, session.lives));
+  if (!livesBox.hidden) $('hud-lives').textContent = String(Math.max(0, session.lives));
   const fill = $('hud-bar-fill'); let title = ''; let sub = ''; let ratio = 0;
   if (mode === 'classic') {
     title = t('hud.level', { n: session.level });
@@ -679,7 +711,7 @@ async function leaveOnline() {
 function renderRoom() {
   if (!net) return;
   const m = net.match; const host = net.isHost; const S = net.settings;
-  $('room-code').textContent = G.rooms.code ? t('room.code', { code: G.rooms.code }) : '';
+  $('room-code').textContent = G.rooms.code || '';
   const ul = $('room-players'); ul.textContent = '';
   const ps = seated(G.rooms.players);
   ps.forEach((p, n) => {

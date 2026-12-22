@@ -2,7 +2,7 @@
 
 [English](README.en.md) · Oyuncu tanıtımı: [ABOUT.tr.md](ABOUT.tr.md) · [ABOUT.en.md](ABOUT.en.md)
 
-![Yılan Arenası](game/assets/cover.png)
+![Yılan Arenası](game/assets/cover.webp)
 
 [game.cayadev.com](https://game.cayadev.com) için gerçek zamanlı çok oyunculu yılan oyunu. Türkçe ve İngilizce. Tek bağımlılığı yok: düz HTML, CSS ve JavaScript modülleri, tuval (canvas) çizimi ve WebAudio sesleri.
 

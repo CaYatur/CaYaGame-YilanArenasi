@@ -8,6 +8,8 @@ import { dirBetween, DX, DY } from './engine/maps.js';
 import { POWERS, TICK_RATE } from './engine/sim.js';
 
 export const POWER_COLORS = { speed: '#facc15', shield: '#38bdf8', ghost: '#e2e8f0', magnet: '#f472b6', double: '#a3e635' };
+/** Zemin ve taş renkleri: göz yormayan koyu çim, açık gri-yeşil duvar. */
+const FLOOR = '#1c3427'; const FLOOR2 = '#213c2d'; const WALL = '#8a9f92'; const WALL_SIDE = '#566a5e';
 const FOOD_HUES = [150, 190, 280, 330, 30, 60];
 
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -37,6 +39,7 @@ export class Renderer {
     this.cam = { x: 0, y: 0, ready: false };
     this.shake = 0; this.flash = 0;
     this.follow = null; this.myIds = [];
+    this.scene = ''; this.inset = { top: 0, right: 0, bottom: 0, left: 0 }; this.mapShift = [0, 0];
     this.dpr = 1; this.cw = 0; this.ch = 0;
     this.last = 0;
   }
@@ -53,11 +56,19 @@ export class Renderer {
 
   /** Kamera: harita sığarsa tamamı, sığmazsa takip edilen başa odaklanır. */
   layout(map) {
-    const pad = 8 * this.dpr;
-    const fit = Math.min((this.cw - pad * 2) / map.w, (this.ch - pad * 2) / map.h);
-    const minCell = 13 * this.dpr;
-    this.followCam = fit < minCell && map.key.startsWith('a:');
-    this.cell = this.followCam ? Math.max(minCell, Math.min(this.cw, this.ch) / 24) : Math.max(4, Math.floor(fit));
+    const q = this.inset; const d = this.dpr;
+    const a = this.area = { x: q.left * d, y: q.top * d, w: Math.max(40, this.cw - (q.left + q.right) * d), h: Math.max(40, this.ch - (q.top + q.bottom) * d) };
+    const pad = 8 * d;
+    const fit = Math.min((a.w - pad * 2) / map.w, (a.h - pad * 2) / map.h);
+    const minCell = 13 * d;
+    if (this.scene) {
+      // Menü sahnesi: 'follow' yakından izler, 'cover' haritayla bütün alanı doldurur
+      this.followCam = true;
+      this.cell = this.scene === 'cover' ? Math.ceil(Math.max(a.w / map.w, a.h / map.h)) : Math.round(clamp(Math.min(a.w, a.h) / 18, 17 * d, 40 * d));
+    } else {
+      this.followCam = fit < minCell && map.key.startsWith('a:');
+      this.cell = this.followCam ? Math.max(minCell, Math.min(this.cw, this.ch) / 24) : Math.max(4, Math.floor(fit));
+    }
     this.worldW = map.w * this.cell; this.worldH = map.h * this.cell;
   }
 
@@ -70,37 +81,28 @@ export class Renderer {
     this.layerKey = key;
     const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(this.worldW, this.worldH) : Object.assign(document.createElement('canvas'), { width: this.worldW, height: this.worldH });
     const g = cv.getContext('2d'); const s = this.cell;
-    const bg = g.createLinearGradient(0, 0, this.worldW, this.worldH);
-    bg.addColorStop(0, '#0b1220'); bg.addColorStop(1, '#0a0f1a');
-    g.fillStyle = bg; g.fillRect(0, 0, this.worldW, this.worldH);
+    g.fillStyle = FLOOR; g.fillRect(0, 0, this.worldW, this.worldH);
     // dama dokusu
-    g.fillStyle = 'rgba(148,163,184,0.025)';
+    g.fillStyle = FLOOR2;
     for (let y = 0; y < map.h; y++) for (let x = (y % 2); x < map.w; x += 2) g.fillRect(x * s, y * s, s, s);
     if (this.grid) {
-      g.fillStyle = 'rgba(148,163,184,0.10)';
+      g.fillStyle = 'rgba(255,255,255,0.09)';
       const r = Math.max(1, s * 0.05);
       for (let y = 1; y < map.h; y++) for (let x = 1; x < map.w; x++) { g.beginPath(); g.arc(x * s, y * s, r, 0, Math.PI * 2); g.fill(); }
     }
     if (map.wrap) {
-      g.strokeStyle = 'rgba(52,211,153,0.35)'; g.setLineDash([s * 0.4, s * 0.4]); g.lineWidth = Math.max(1, s * 0.08);
+      g.strokeStyle = 'rgba(255,255,255,0.4)'; g.setLineDash([s * 0.4, s * 0.4]); g.lineWidth = Math.max(1, s * 0.08);
       g.strokeRect(1, 1, this.worldW - 2, this.worldH - 2); g.setLineDash([]);
     }
-    // duvarlar: yuvarlak köşeli, üstten ışıklı bloklar
+    // duvarlar: tek parça düz taş; alttan ince gölge, üstten açık kenar
     const wall = (x, y) => x >= 0 && y >= 0 && x < map.w && y < map.h && map.walls[y * map.w + x];
+    const lip = Math.max(2, Math.round(s * 0.2));
+    g.fillStyle = 'rgba(0,0,0,0.32)';
+    for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) if (wall(x, y) && !wall(x, y + 1)) g.fillRect(x * s, (y + 1) * s, s, lip);
     for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
       if (!wall(x, y)) continue;
-      const px = x * s; const py = y * s;
-      const grad = g.createLinearGradient(px, py, px, py + s);
-      grad.addColorStop(0, '#334155'); grad.addColorStop(1, '#1e293b');
-      g.fillStyle = grad;
-      const r = s * 0.22; const inset = s * 0.04;
-      roundRect(g, px + inset, py + inset, s - inset * 2, s - inset * 2, r); g.fill();
-      // komşu duvarlara köprü: bitişik bloklar tek parça görünür
-      g.fillStyle = '#263244';
-      if (wall(x + 1, y)) g.fillRect(px + s * 0.5, py + inset, s * 0.6, s - inset * 2);
-      if (wall(x, y + 1)) g.fillRect(px + inset, py + s * 0.5, s - inset * 2, s * 0.6);
-      g.fillStyle = 'rgba(255,255,255,0.07)';
-      if (!wall(x, y - 1)) g.fillRect(px + inset * 2, py + inset, s - inset * 4, Math.max(1, s * 0.1));
+      g.fillStyle = WALL; g.fillRect(x * s, y * s, s, s);
+      if (!wall(x, y + 1)) { g.fillStyle = WALL_SIDE; g.fillRect(x * s, (y + 1) * s - lip, s, lip); }
     }
     this.layer = cv;
   }
@@ -117,26 +119,26 @@ export class Renderer {
     if (this.followCam) {
       let fx = this.worldW / 2; let fy = this.worldH / 2;
       if (followSnake && followSnake.body.length) [fx, fy] = this.headPos(sim, followSnake, alpha);
-      const tx = clamp(fx - this.cw / 2, Math.min(0, this.worldW - this.cw), Math.max(0, this.worldW - this.cw));
-      const ty = clamp(fy - this.ch / 2, Math.min(0, this.worldH - this.ch), Math.max(0, this.worldH - this.ch));
+      const a = this.area; const lim = (v, off, len, world) => (world <= len ? (world - len) / 2 - off : clamp(v - off - len / 2, -off, world - off - len));
+      const tx = lim(fx, a.x, a.w, this.worldW);
+      const ty = lim(fy, a.y, a.h, this.worldH);
       if (!this.cam.ready) { this.cam.x = tx; this.cam.y = ty; this.cam.ready = true; }
-      const k = this.reduced ? 1 : 1 - Math.pow(0.0015, dt);
+      const k = this.reduced ? 1 : 1 - Math.pow(this.scene ? 0.2 : 0.0015, dt);
       this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
       ox = -this.cam.x; oy = -this.cam.y;
     } else {
-      ox = Math.floor((this.cw - this.worldW) / 2); oy = Math.floor((this.ch - this.worldH) / 2);
+      ox = Math.floor(this.area.x + (this.area.w - this.worldW) / 2); oy = Math.floor(this.area.y + (this.area.h - this.worldH) / 2);
       this.cam.ready = false;
     }
     if (this.shake > 0 && !this.lowFx) { ox += (Math.random() - 0.5) * this.shake * s; oy += (Math.random() - 0.5) * this.shake * s; this.shake = Math.max(0, this.shake - dt * 3); } else this.shake = 0;
     this.ox = ox; this.oy = oy;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, this.cw, this.ch);
+    ctx.fillStyle = '#0b0b0d'; ctx.fillRect(0, 0, this.cw, this.ch);
     ctx.save();
     ctx.translate(ox, oy);
     ctx.drawImage(this.layer, 0, 0);
-    // çerçeve ışıması
-    if (!map.wrap) { ctx.strokeStyle = 'rgba(52,211,153,0.18)'; ctx.lineWidth = Math.max(1, s * 0.12); ctx.strokeRect(0, 0, this.worldW, this.worldH); }
+    if (!map.wrap) { ctx.strokeStyle = WALL; ctx.lineWidth = Math.max(2, s * 0.16); ctx.strokeRect(0, 0, this.worldW, this.worldH); }
 
     this.drawPortals(sim, now);
     this.drawExit(sim, now);
@@ -145,10 +147,10 @@ export class Renderer {
     const order = sim.snakes.filter((x) => x.alive).sort((a, b) => (myIds.includes(a.id) ? 1 : 0) - (myIds.includes(b.id) ? 1 : 0));
     for (const sn of order) this.drawSnake(sim, sn, alpha, now, myIds.includes(sn.id));
     this.stepParticles(ctx, dt);
-    if (sim.cfg.mode === 'arena') for (const sn of order) this.drawName(sim, sn, alpha, myIds.includes(sn.id));
+    if (sim.cfg.mode === 'arena' && !this.scene) for (const sn of order) this.drawName(sim, sn, alpha, myIds.includes(sn.id));
     ctx.restore();
     if (this.flash > 0) { ctx.fillStyle = `rgba(248,113,113,${this.flash * 0.25})`; ctx.fillRect(0, 0, this.cw, this.ch); this.flash = Math.max(0, this.flash - dt * 2); }
-    if (this.followCam) this.drawMinimap(sim, myIds);
+    if (this.followCam && !this.scene) this.drawMinimap(sim, myIds);
   }
 
   progress(sim, sn, alpha) {
@@ -199,13 +201,14 @@ export class Renderer {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = s * 0.92;
     for (const p of parts) { if (p.length < 2) continue; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1] + s * 0.08); for (const [x, y] of p) ctx.lineTo(x, y + s * 0.08); ctx.stroke(); }
-    if (skin.pattern === 'glow' && !this.lowFx) { ctx.shadowColor = (team || skin).a; ctx.shadowBlur = s * 0.6; }
-    // halkalar: baştan kuyruğa incelen damgalar (kuyruktan başa çizilir, baş üstte kalır)
-    const step = this.lowFx ? 0.6 : 0.42;
+    // ışıltılı kostüm: düz, açık renkli bir dış çizgi
+    if (skin.pattern === 'glow') { ctx.strokeStyle = mix((team || skin).a, '#ffffff', 0.55); ctx.lineWidth = s * 0.98; for (const p of parts) { if (p.length < 2) continue; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (const [x, y] of p) ctx.lineTo(x, y); ctx.stroke(); } }
+    // gövde: baştan kuyruğa incelen kısa parçalar (kuyruktan başa çizilir, baş üstte kalır)
+    const step = 0.4;
     const flat = [];
     let dist = 0;
     for (const p of parts) for (let k = 0; k < p.length; k++) {
-      if (k === 0) { flat.push([p[0][0], p[0][1], dist]); continue; }
+      if (k === 0) { flat.push([p[0][0], p[0][1], dist, true]); continue; }
       const [ax, ay] = p[k - 1]; const [bx, by] = p[k];
       const len = Math.hypot(bx - ax, by - ay) / s;
       const m = Math.max(1, Math.ceil(len / step));
@@ -215,10 +218,10 @@ export class Renderer {
     for (let k = flat.length - 1; k >= 0; k--) {
       const [x, y, t] = flat[k];
       const taper = 1 - clamp(t / Math.max(6, n), 0, 1) * 0.42;
-      ctx.fillStyle = segmentColor(skin, t, Math.max(n, 2), now, team);
-      ctx.beginPath(); ctx.arc(x, y, s * 0.42 * taper, 0, Math.PI * 2); ctx.fill();
+      const e = flat[k + 1] && !flat[k + 1][3] ? flat[k + 1] : flat[k];
+      ctx.strokeStyle = segmentColor(skin, t, Math.max(n, 2), now, team); ctx.lineWidth = s * 0.84 * taper;
+      ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.lineTo(x + 0.01, y); ctx.stroke();
     }
-    ctx.shadowBlur = 0;
     // desen ayrıntıları
     if (!this.lowFx) {
       if (skin.pattern === 'dots' || skin.pattern === 'stars') {
@@ -285,7 +288,7 @@ export class Renderer {
     const label = sn.name + (sn.bot ? '' : '');
     const w = ctx.measureText(label).width + fs * 0.8;
     const y = hy - s * (mine ? 1.95 : 1.15);
-    ctx.fillStyle = 'rgba(2,6,23,0.6)'; roundRect(ctx, hx - w / 2, y - fs * 0.7, w, fs * 1.4, fs * 0.7); ctx.fill();
+    ctx.fillStyle = 'rgba(11,11,13,0.72)'; roundRect(ctx, hx - w / 2, y - fs * 0.7, w, fs * 1.4, 3 * this.dpr); ctx.fill();
     ctx.fillStyle = sim.cfg.teams ? TEAM_COLORS[sn.team & 1].a : mine ? '#f8fafc' : '#cbd5e1';
     ctx.fillText(label, hx, y + 1);
   }
@@ -305,10 +308,8 @@ export class Renderer {
         ctx.beginPath(); ctx.arc(x, y, s * 0.16 * pulse, 0, Math.PI * 2); ctx.fill();
       } else {
         const hue = FOOD_HUES[f.i % FOOD_HUES.length];
-        if (!this.lowFx) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 0.9); g.addColorStop(0, `hsla(${hue},90%,65%,0.35)`); g.addColorStop(1, `hsla(${hue},90%,65%,0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s * 0.9, 0, Math.PI * 2); ctx.fill(); }
-        const g2 = ctx.createRadialGradient(x - s * 0.1, y - s * 0.12, s * 0.03, x, y, s * 0.34);
-        g2.addColorStop(0, `hsl(${hue},95%,82%)`); g2.addColorStop(1, `hsl(${hue},80%,48%)`);
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, s * 0.3 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(x, y + s * 0.08, s * 0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `hsl(${hue},82%,64%)`; ctx.beginPath(); ctx.arc(x, y, s * 0.3 * pulse, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(x - s * 0.09, y - s * 0.1, s * 0.07, 0, Math.PI * 2); ctx.fill();
       }
     }
@@ -316,11 +317,9 @@ export class Renderer {
 
   star(x, y, r, rot, c1, c2) {
     const ctx = this.ctx;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, c1); g.addColorStop(1, c2);
-    ctx.fillStyle = g; ctx.beginPath();
+    ctx.fillStyle = c1; ctx.strokeStyle = c2; ctx.lineWidth = Math.max(1, r * 0.16); ctx.lineJoin = 'round'; ctx.beginPath();
     for (let k = 0; k < 10; k++) { const a = rot + k * Math.PI / 5 - Math.PI / 2; const rr = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-    ctx.closePath(); ctx.fill();
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
   drawItems(sim, now) {
@@ -330,7 +329,7 @@ export class Renderer {
       const y = y0 + (this.reduced ? 0 : Math.sin(now / 260 + it.i) * s * 0.08);
       const left = (it.x - sim.tick) / TICK_RATE;
       if (left < 3 && Math.floor(now / 140) % 2) continue;
-      drawPowerIcon(this.ctx, POWERS[it.k], x, y, s * 0.9, !this.lowFx);
+      drawPowerIcon(this.ctx, POWERS[it.k], x, y, s * 0.96);
     }
   }
 
@@ -359,9 +358,8 @@ export class Renderer {
       return;
     }
     const p = this.reduced ? 0.5 : (Math.sin(now / 180) + 1) / 2;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, s * 1.4);
-    g.addColorStop(0, `rgba(52,211,153,${0.55 + p * 0.3})`); g.addColorStop(1, 'rgba(52,211,153,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s * 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(255,255,255,${0.35 + p * 0.5})`; ctx.lineWidth = Math.max(2, s * 0.1);
+    roundRect(ctx, x - s * (0.55 + p * 0.12), y - s * (0.55 + p * 0.12), s * (1.1 + p * 0.24), s * (1.1 + p * 0.24), s * 0.22); ctx.stroke();
     ctx.fillStyle = '#ecfdf5'; roundRect(ctx, x - s * 0.36, y - s * 0.36, s * 0.72, s * 0.72, s * 0.18); ctx.fill();
     ctx.fillStyle = '#059669';
     ctx.beginPath(); ctx.moveTo(x - s * 0.14, y - s * 0.2); ctx.lineTo(x + s * 0.18, y); ctx.lineTo(x - s * 0.14, y + s * 0.2); ctx.closePath(); ctx.fill();
@@ -370,8 +368,8 @@ export class Renderer {
   drawMinimap(sim, myIds) {
     const ctx = this.ctx; const map = sim.map;
     const mw = Math.min(170 * this.dpr, this.cw * 0.3); const k = mw / map.w; const mh = map.h * k;
-    const x0 = this.cw - mw - 10 * this.dpr; const y0 = this.ch - mh - 10 * this.dpr;
-    ctx.fillStyle = 'rgba(2,6,23,0.7)'; roundRect(ctx, x0 - 4, y0 - 4, mw + 8, mh + 8, 8); ctx.fill();
+    const x0 = this.cw - mw - (10 + this.mapShift[0]) * this.dpr; const y0 = this.ch - mh - (10 + this.mapShift[1]) * this.dpr;
+    ctx.fillStyle = 'rgba(11,11,13,0.84)'; roundRect(ctx, x0 - 4, y0 - 4, mw + 8, mh + 8, 4 * this.dpr); ctx.fill();
     ctx.fillStyle = 'rgba(100,116,139,0.6)';
     for (let i = 0; i < map.walls.length; i++) if (map.walls[i]) ctx.fillRect(x0 + (i % map.w) * k, y0 + ((i / map.w) | 0) * k, Math.ceil(k), Math.ceil(k));
     for (const sn of sim.snakes) {
@@ -382,7 +380,8 @@ export class Renderer {
       ctx.fillRect(x0 + (i % map.w) * k - r, y0 + ((i / map.w) | 0) * k - r, r * 2, r * 2);
     }
     ctx.strokeStyle = 'rgba(248,250,252,0.5)'; ctx.lineWidth = 1;
-    ctx.strokeRect(x0 + (-this.ox / this.cell) * k, y0 + (-this.oy / this.cell) * k, (this.cw / this.cell) * k, (this.ch / this.cell) * k);
+    const vx = Math.max(0, -this.ox / this.cell); const vy = Math.max(0, -this.oy / this.cell);
+    ctx.strokeRect(x0 + vx * k, y0 + vy * k, (Math.min(map.w, (this.cw - this.ox) / this.cell) - vx) * k, (Math.min(map.h, (this.ch - this.oy) / this.cell) - vy) * k);
   }
 
   // ------------------------------------------------------------ olaylar ve parçacıklar
@@ -451,22 +450,30 @@ export function roundRect(ctx, x, y, w, h, r) {
 }
 
 /** Güç simgesi: yuvarlak köşeli rozet içinde çizim. */
-export function drawPowerIcon(ctx, k, x, y, size, glow = true) {
+export function drawPowerIcon(ctx, k, x, y, size) {
   const c = POWER_COLORS[k] || '#fff'; const r = size / 2;
   ctx.save();
-  if (glow) { ctx.shadowColor = c; ctx.shadowBlur = size * 0.5; }
-  ctx.fillStyle = 'rgba(15,23,42,0.92)'; roundRect(ctx, x - r, y - r, size, size, size * 0.28); ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, size * 0.07); roundRect(ctx, x - r, y - r, size, size, size * 0.28); ctx.stroke();
-  ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, size * 0.1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // düz renkli rozet, koyu şekil
+  ctx.fillStyle = c; roundRect(ctx, x - r, y - r, size, size, size * 0.2); ctx.fill();
+  ctx.fillStyle = '#0b0b0d'; ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = Math.max(1, size * 0.1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const u = size / 10;
   ctx.beginPath();
   if (k === 'speed') { ctx.moveTo(x + u * 0.8, y - u * 3.4); ctx.lineTo(x - u * 2, y + u * 0.4); ctx.lineTo(x, y + u * 0.4); ctx.lineTo(x - u * 0.8, y + u * 3.4); ctx.lineTo(x + u * 2, y - u * 0.6); ctx.lineTo(x, y - u * 0.6); ctx.closePath(); ctx.fill(); }
   else if (k === 'shield') { ctx.moveTo(x, y - u * 3.2); ctx.lineTo(x + u * 2.6, y - u * 2); ctx.quadraticCurveTo(x + u * 2.4, y + u * 2, x, y + u * 3.4); ctx.quadraticCurveTo(x - u * 2.4, y + u * 2, x - u * 2.6, y - u * 2); ctx.closePath(); ctx.fill(); }
-  else if (k === 'ghost') { ctx.moveTo(x - u * 2.4, y + u * 3); ctx.lineTo(x - u * 2.4, y - u * 0.6); ctx.arc(x, y - u * 0.6, u * 2.4, Math.PI, 0); ctx.lineTo(x + u * 2.4, y + u * 3); ctx.lineTo(x + u * 1.2, y + u * 2); ctx.lineTo(x, y + u * 3); ctx.lineTo(x - u * 1.2, y + u * 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x - u * 0.9, y - u * 0.6, u * 0.5, 0, 7); ctx.arc(x + u * 0.9, y - u * 0.6, u * 0.5, 0, 7); ctx.fill(); }
+  else if (k === 'ghost') { ctx.moveTo(x - u * 2.4, y + u * 3); ctx.lineTo(x - u * 2.4, y - u * 0.6); ctx.arc(x, y - u * 0.6, u * 2.4, Math.PI, 0); ctx.lineTo(x + u * 2.4, y + u * 3); ctx.lineTo(x + u * 1.2, y + u * 2); ctx.lineTo(x, y + u * 3); ctx.lineTo(x - u * 1.2, y + u * 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - u * 0.9, y - u * 0.6, u * 0.5, 0, 7); ctx.arc(x + u * 0.9, y - u * 0.6, u * 0.5, 0, 7); ctx.fill(); }
   else if (k === 'magnet') { ctx.arc(x, y - u * 0.2, u * 2.2, Math.PI, 0, true); ctx.moveTo(x - u * 2.2, y - u * 0.2); ctx.lineTo(x - u * 2.2, y - u * 2.8); ctx.moveTo(x + u * 2.2, y - u * 0.2); ctx.lineTo(x + u * 2.2, y - u * 2.8); ctx.stroke(); }
   else if (k === 'double') { ctx.font = `800 ${size * 0.46}px Geist, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', x, y + u * 0.3); }
   ctx.restore();
+}
+
+/** Seviye seçiminde haritanın küçük resmi. */
+export function drawMapThumb(ctx, w, h, map) {
+  const k = Math.min(w / map.w, h / map.h); const x0 = (w - map.w * k) / 2; const y0 = (h - map.h * k) / 2;
+  ctx.fillStyle = FLOOR2; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = WALL;
+  for (let i = 0; i < map.walls.length; i++) if (map.walls[i]) ctx.fillRect(x0 + (i % map.w) * k, y0 + ((i / map.w) | 0) * k, k + 0.5, k + 0.5);
+  map.portals.forEach((p, n) => { ctx.fillStyle = n ? '#e879f9' : '#22d3ee'; for (const i of p) { ctx.beginPath(); ctx.arc(x0 + (i % map.w + 0.5) * k, y0 + (((i / map.w) | 0) + 0.5) * k, k, 0, Math.PI * 2); ctx.fill(); } });
+  if (map.exit >= 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + (map.exit % map.w) * k - k * 0.3, y0 + ((map.exit / map.w) | 0) * k - k * 0.3, k * 1.6, k * 1.6); }
 }
 
 /** Menü ve kostüm önizlemesi: kıvrılan bir yılan. */

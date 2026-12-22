@@ -2,7 +2,7 @@
 
 [Türkçe](README.md) · Player guide: [ABOUT.en.md](ABOUT.en.md) · [ABOUT.tr.md](ABOUT.tr.md)
 
-![Snake Arena](game/assets/cover.png)
+![Snake Arena](game/assets/cover.webp)
 
 A real-time multiplayer snake game for [game.cayadev.com](https://game.cayadev.com), in Turkish and English. No dependencies: plain HTML, CSS and JavaScript modules, canvas rendering and WebAudio sound.
 

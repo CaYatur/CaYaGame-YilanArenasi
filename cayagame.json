@@ -2,7 +2,7 @@
   "$schema": "https://game.cayadev.com/schema/cayagame-1.json",
   "format": 1,
   "id": "yilan-arenasi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "tr": "Yılan Arenası",
     "en": "Snake Arena"
@@ -349,13 +349,18 @@
   "cloudSave": true,
   "media": {
     "icon": "assets/icon.png",
-    "cover": "assets/cover.png",
-    "screenshots": [],
+    "cover": "assets/cover.webp",
+    "screenshots": [
+      "assets/shot-1.webp",
+      "assets/shot-2.webp",
+      "assets/shot-3.webp",
+      "assets/shot-4.webp"
+    ],
     "accent": "#10b981"
   },
   "display": {
     "orientation": "any",
-    "background": "#05070c"
+    "background": "#0b0b0d"
   },
   "input": [
     "keyboard",
@@ -389,7 +394,7 @@
   "license": "MIT",
   "homepage": "https://github.com/CaYatur/CaYaGame-YilanArenasi",
   "releaseNotes": {
-    "tr": "1.0: klasik (15 seviye), sonsuz, günlük meydan okuma, botlu arena, aynı cihazda iki kişi, çevrim içi oda (herkes tek ya da takım, host devri), beş güçlendirici, 15 kostüm, 18 başarım.",
-    "en": "1.0: classic (15 levels), endless, daily challenge, arena with bots, two players on one device, online rooms (free-for-all or teams, host handover), five power-ups, 15 skins, 18 achievements."
+    "tr": "1.1: arayüz baştan tasarlandı. Menünün arkasında botlar gerçek bir arena oynar, seviyeler haritalarıyla görünür. Göstergeler haritanın üstüne binmez, yılanlar ve duvarlar daha net çizilir.",
+    "en": "1.1: a redesigned interface. Bots play a real arena behind the menu, and levels show their maps. The display no longer covers the map, and snakes and walls are drawn more clearly."
   }
 }
